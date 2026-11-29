@@ -9,6 +9,17 @@ next release that section becomes the version number.
 
 ### Entities
 
+- New on the site (diagnostic, from UniFi Network 10): sensor **Networks** with the number of
+  networks (VLANs) and one binary sensor **VPN server <name>** per VPN server that shows
+  whether the server is enabled (VPN type as an attribute). The API provides no connection
+  state.
+- New: **Wi-Fi networks** as separate devices below the site, with diagnostic entities per
+  WLAN: security, frequency bands, network, type, protected management frames, and enabled,
+  hidden, client isolation, band steering, multi-link operation and fast roaming. Also a
+  sensor **Password**, disabled by default: when enabled it shows the Wi-Fi password in plain
+  text and Home Assistant stores it in the history; it is not written to the log or the
+  diagnostics. The configuration is polled every 5 minutes. WLANs deleted in UniFi are removed
+  automatically. Requires UniFi Network 10 or newer; older versions get no WLAN devices.
 - The port sensors **link speed** and **PoE state** are now listed under “Diagnostic” instead of
   “Sensors” on the device page; under “Sensors” each port only keeps its link. This matches the
   classification in the official UniFi integration. Entity IDs, values, history and automations

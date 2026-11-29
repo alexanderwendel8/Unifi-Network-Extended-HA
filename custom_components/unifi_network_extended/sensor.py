@@ -30,8 +30,9 @@ from .api import (
     UnifiDeviceStatistics,
     UnifiPort,
     UnifiRadio,
+    UnifiWifiBroadcast,
 )
-from .coordinator import UnifiSiteData
+from .coordinator import UnifiSiteData, UnifiWifiCoordinator, UnifiWifiData
 from .entity import (
     UnifiApplicationInfoEntity,
     UnifiDeviceDetailsEntity,
@@ -41,9 +42,12 @@ from .entity import (
     UnifiPortEntityDescription,
     UnifiRadioEntity,
     UnifiRadioStatisticsEntity,
+    UnifiSiteConfigEntity,
     UnifiSiteEntity,
+    UnifiWifiEntity,
     async_setup_port_entities,
     async_setup_radio_entities,
+    async_setup_wifi_entities,
 )
 
 PARALLEL_UPDATES = 0  # Coordinator based, no per-entity polling.
@@ -400,6 +404,111 @@ RADIO_SENSORS: tuple[UnifiRadioSensorDescription, ...] = (
     ),
 )
 
+WIFI_SECURITY_TYPES = [
+    "open",
+    "wpa2_personal",
+    "wpa2_wpa3_personal",
+    "wpa3_personal",
+    "wpa2_enterprise",
+    "wpa2_wpa3_enterprise",
+    "wpa3_enterprise",
+]
+WIFI_TYPES = ["standard", "iot_optimized"]
+WIFI_PMF_MODES = ["required", "optional", "disabled"]
+WIFI_PMF_SECURITY_TYPES = {
+    "WPA2_PERSONAL",
+    "WPA2_WPA3_PERSONAL",
+    "WPA2_ENTERPRISE",
+    "WPA2_WPA3_ENTERPRISE",
+}
+SITE_NETWORKS_SENSOR = SensorEntityDescription(
+    key="networks",
+    translation_key="networks",
+    state_class=SensorStateClass.MEASUREMENT,
+    entity_category=EntityCategory.DIAGNOSTIC,
+)
+# Shown for WLANs that use the native network of the access point.
+WIFI_NATIVE_NETWORK = "Native"
+
+
+def _wifi_network(broadcast: UnifiWifiBroadcast, data: UnifiWifiData) -> str | None:
+    """Return the name of the network a WLAN is assigned to."""
+    if broadcast.network_id is None:
+        return WIFI_NATIVE_NETWORK
+    network = data.networks.get(broadcast.network_id)
+    return network.name if network else None
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnifiWifiSensorDescription(SensorEntityDescription):
+    """Describes a sensor of a WLAN."""
+
+    value_fn: Callable[[UnifiWifiBroadcast, UnifiWifiData], str | None]
+    # Whether the WLAN provides the value at all.
+    exists_fn: Callable[[UnifiWifiBroadcast], bool] = lambda broadcast: True
+
+
+WIFI_SENSORS: tuple[UnifiWifiSensorDescription, ...] = (
+    UnifiWifiSensorDescription(
+        key="security",
+        translation_key="wifi_security",
+        device_class=SensorDeviceClass.ENUM,
+        options=WIFI_SECURITY_TYPES,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda broadcast, _: _enum(broadcast.security, WIFI_SECURITY_TYPES),
+    ),
+    UnifiWifiSensorDescription(
+        key="bands",
+        translation_key="wifi_bands",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        # Not reported for IoT-optimized WLANs.
+        exists_fn=lambda broadcast: broadcast.frequencies_ghz is not None,
+        value_fn=lambda broadcast, _: (
+            " / ".join(f"{band:g}" for band in broadcast.frequencies_ghz) + " GHz"
+            if broadcast.frequencies_ghz
+            else None
+        ),
+    ),
+    UnifiWifiSensorDescription(
+        key="network",
+        translation_key="wifi_network",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_wifi_network,
+    ),
+    UnifiWifiSensorDescription(
+        key="type",
+        translation_key="wifi_type",
+        device_class=SensorDeviceClass.ENUM,
+        options=WIFI_TYPES,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda broadcast, _: _enum(broadcast.type, WIFI_TYPES),
+    ),
+    UnifiWifiSensorDescription(
+        key="pmf_mode",
+        translation_key="wifi_pmf_mode",
+        device_class=SensorDeviceClass.ENUM,
+        options=WIFI_PMF_MODES,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        # Only WPA2 and WPA2/WPA3 have the setting; without a value it is off.
+        exists_fn=lambda broadcast: broadcast.security in WIFI_PMF_SECURITY_TYPES,
+        value_fn=lambda broadcast, _: (
+            _enum(broadcast.pmf_mode, WIFI_PMF_MODES)
+            if broadcast.pmf_mode
+            else "disabled"
+        ),
+    ),
+    UnifiWifiSensorDescription(
+        key="password",
+        translation_key="wifi_password",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        # A secret: only shown (and recorded) if the user enables the entity.
+        entity_registry_enabled_default=False,
+        # Open and enterprise WLANs have no passphrase.
+        exists_fn=lambda broadcast: broadcast.passphrase is not None,
+        value_fn=lambda broadcast, _: broadcast.passphrase,
+    ),
+)
+
 RADIO_TX_RETRIES_SENSOR = SensorEntityDescription(
     key="tx_retries",
     translation_key="radio_tx_retries",
@@ -479,6 +588,37 @@ async def async_setup_entry(
 
     _async_add_new_devices()
     entry.async_on_unload(site_coordinator.async_add_listener(_async_add_new_devices))
+
+    wifi_coordinator = entry.runtime_data.wifi_coordinator
+
+    networks_sensor_added = False
+
+    @callback
+    def _async_add_networks_sensor() -> None:
+        # Every site has at least the default network: no data means the
+        # controller does not offer the endpoint (UniFi Network before 10).
+        nonlocal networks_sensor_added
+        if not networks_sensor_added and wifi_coordinator.data.networks:
+            networks_sensor_added = True
+            async_add_entities(
+                [UnifiNetworksSensor(wifi_coordinator, SITE_NETWORKS_SENSOR)]
+            )
+
+    _async_add_networks_sensor()
+    entry.async_on_unload(
+        wifi_coordinator.async_add_listener(_async_add_networks_sensor)
+    )
+
+    async_setup_wifi_entities(
+        entry,
+        wifi_coordinator,
+        lambda broadcast_id: (
+            UnifiWifiSensor(wifi_coordinator, description, broadcast_id)
+            for description in WIFI_SENSORS
+            if description.exists_fn(wifi_coordinator.data.broadcasts[broadcast_id])
+        ),
+        async_add_entities,
+    )
 
     async_setup_radio_entities(
         entry,
@@ -665,3 +805,33 @@ class UnifiRadioTxRetriesSensor(UnifiRadioStatisticsEntity, SensorEntity):
         if (statistics := self.coordinator.data.get(self.device_id)) is None:
             return None
         return statistics.radio_tx_retries_pct.get(self.band)
+
+
+class UnifiWifiSensor(UnifiWifiEntity, SensorEntity):
+    """Sensor of a WLAN (security, bands, network)."""
+
+    entity_description: UnifiWifiSensorDescription
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the sensor value."""
+        if (broadcast := self.broadcast) is None:
+            return None
+        return self.entity_description.value_fn(broadcast, self.coordinator.data)
+
+
+class UnifiNetworksSensor(UnifiSiteConfigEntity, SensorEntity):
+    """Number of networks (VLANs) of the site."""
+
+    def __init__(
+        self, coordinator: UnifiWifiCoordinator, description: SensorEntityDescription
+    ) -> None:
+        """Initialize the sensor."""
+        super().__init__(
+            coordinator, description, f"{coordinator.site.id}_{description.key}"
+        )
+
+    @property
+    def native_value(self) -> int:
+        """Return the number of networks."""
+        return len(self.coordinator.data.networks)

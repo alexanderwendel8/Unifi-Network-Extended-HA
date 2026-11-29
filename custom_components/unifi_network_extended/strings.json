@@ -86,6 +86,27 @@
       },
       "port_poe_enabled": {
         "name": "Port {port} PoE enabled"
+      },
+      "wifi_enabled": {
+        "name": "Enabled"
+      },
+      "wifi_hidden": {
+        "name": "Hidden"
+      },
+      "wifi_client_isolation": {
+        "name": "Client isolation"
+      },
+      "wifi_band_steering": {
+        "name": "Band steering"
+      },
+      "wifi_mlo": {
+        "name": "Multi-link operation"
+      },
+      "wifi_fast_roaming": {
+        "name": "Fast roaming"
+      },
+      "vpn_server_enabled": {
+        "name": "VPN server {name}"
       }
     },
     "sensor": {
@@ -217,6 +238,45 @@
       },
       "radio_tx_retries": {
         "name": "{band} GHz TX retries"
+      },
+      "wifi_security": {
+        "name": "Security",
+        "state": {
+          "open": "Open",
+          "wpa2_personal": "WPA2",
+          "wpa2_wpa3_personal": "WPA2/WPA3",
+          "wpa3_personal": "WPA3",
+          "wpa2_enterprise": "WPA2 Enterprise",
+          "wpa2_wpa3_enterprise": "WPA2/WPA3 Enterprise",
+          "wpa3_enterprise": "WPA3 Enterprise"
+        }
+      },
+      "wifi_bands": {
+        "name": "Frequency bands"
+      },
+      "wifi_network": {
+        "name": "Network"
+      },
+      "wifi_password": {
+        "name": "Password"
+      },
+      "wifi_type": {
+        "name": "Type",
+        "state": {
+          "standard": "Standard",
+          "iot_optimized": "IoT optimized"
+        }
+      },
+      "wifi_pmf_mode": {
+        "name": "Protected management frames",
+        "state": {
+          "required": "Required",
+          "optional": "Optional",
+          "disabled": "Disabled"
+        }
+      },
+      "networks": {
+        "name": "Networks"
       }
     },
     "button": {

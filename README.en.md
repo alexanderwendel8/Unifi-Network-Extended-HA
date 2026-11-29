@@ -19,6 +19,8 @@ password, and without unofficial endpoints. The specification in use is at
   a *PoE power cycle* button
 - **Every radio band** of the access points with channel, channel width, Wi-Fi
   standard and TX retries
+- **Every Wi-Fi network** with security, frequency bands, network and the settings
+  enabled, hidden and client isolation
 - **Clients** as a count per site and per device, and optionally as device
   trackers for presence detection
 
@@ -137,6 +139,10 @@ Home Assistant asks for a new one automatically.
 - Connected clients in total, wired and wireless
 - VPN and guest clients (disabled by default)
 - Number of adopted devices
+- Number of networks (VLANs) (diagnostic, from UniFi Network 10)
+- One binary sensor “VPN server <name>” per VPN server (diagnostic): whether the server is
+  enabled, with the VPN type (WireGuard, OpenVPN, …) as an attribute. The API does not tell
+  whether someone is connected. Servers deleted in UniFi disappear automatically.
 - UniFi Network version (diagnostic): version of the UniFi Network application,
   also shown as the firmware version of the site device; checked hourly
   (`GET /v1/info`)
@@ -173,6 +179,28 @@ everything else is under “Diagnostic”.
 
 PoE cannot be switched on or off permanently through the official API, and the
 power draw is not provided.
+
+**Per Wi-Fi network** (a separate device per WLAN, all entities are diagnostics)
+- Enabled, Hidden (SSID is not broadcast) and Client isolation (binary sensors)
+- Security (Open, WPA2, WPA2/WPA3, WPA3, each also as Enterprise)
+- Frequency bands (e.g. “2.4 / 5 / 6 GHz”; not reported for IoT-optimized WLANs)
+- Network: name of the assigned network, “Native” for the native network
+- Type (Standard or IoT optimized)
+- Band steering, multi-link operation (Wi-Fi 7) and fast roaming (binary sensors, only if
+  UniFi reports the setting for the WLAN)
+- Protected management frames (Required, Optional, Disabled; only for WPA2 and WPA2/WPA3)
+
+- Password (disabled by default; only for WLANs with a password, so not for open and
+  enterprise WLANs)
+
+**Note on the password:** Enabling the sensor makes the Wi-Fi password visible in plain text
+to everyone who can see the entity in Home Assistant, and Home Assistant stores it in the
+history. It is not written to the log or the diagnostics. Additional passwords per network
+(pre-shared keys) are not read.
+
+The WLAN configuration is polled every 5 minutes (one request per WLAN). The API only provides the configuration: there are no clients or
+throughput per WLAN. WLANs deleted in UniFi disappear automatically. UniFi Network before
+version 10 does not offer this data; no WLAN devices are created then.
 
 Statistics and port values only exist for devices that are online.
 They are loaded in the background after startup; until then the statistics
@@ -251,7 +279,7 @@ Home Assistant (`<config>/.storage/core.config_entries`), not in
 
 - The API key is shown as a masked field in the UI and never pre-filled.
 - API key and host are redacted in diagnostics and not logged.
-  Diagnostics contain no client names or addresses.
+  Diagnostics contain no client names or addresses and no Wi-Fi network names.
 - SSL verification is enabled by default.
 - No user password is stored; the API key can be revoked in UniFi at any time.
 

@@ -9,6 +9,17 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ### Entitäten
 
+- Neu am Standort (Diagnose, ab UniFi Network 10): Sensor **Netzwerke** mit der Anzahl der
+  Netzwerke (VLANs) und je VPN-Server ein Binärsensor **VPN-Server <Name>**, der zeigt, ob der
+  Server aktiviert ist (VPN-Typ als Attribut). Einen Verbindungsstatus liefert die API nicht.
+- Neu: **WLANs** als eigene Geräte unter dem Standort, mit Diagnose-Entitäten je WLAN:
+  Sicherheit, Frequenzbänder, Netzwerk, Typ, Protected Management Frames sowie Aktiviert,
+  Versteckt, Client-Isolation, Band Steering, Multi-Link Operation und Fast Roaming. Dazu
+  ein Sensor **Passwort**, standardmäßig deaktiviert: eingeschaltet zeigt er das WLAN-Passwort
+  im Klartext, und Home Assistant speichert es im Verlauf; in Log und Diagnosedaten steht es
+  nicht. Die Konfiguration wird alle 5 Minuten abgefragt. In UniFi gelöschte WLANs werden
+  automatisch entfernt. Benötigt UniFi Network 10 oder neuer; ältere Versionen bekommen keine
+  WLAN-Geräte.
 - Die Port-Sensoren **Geschwindigkeit** und **PoE-Status** stehen auf der Geräteseite jetzt unter
   „Diagnose“ statt unter „Sensoren“; unter „Sensoren“ bleibt je Port nur die Verbindung. Das
   entspricht der Einordnung in der offiziellen UniFi-Integration. Entitäts-IDs, Werte, Verlauf

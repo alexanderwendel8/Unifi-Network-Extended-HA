@@ -20,6 +20,8 @@ Spezifikation liegt unter
   PoE-Status und Knopf *PoE neu starten*
 - **Jedes Funkband** der Access Points mit Kanal, Kanalbreite, WLAN-Standard und
   TX-Wiederholungen
+- **Jedes WLAN** mit Sicherheit, Frequenzbändern, Netzwerk und den Einstellungen
+  Aktiviert, Versteckt und Client-Isolation
 - **Clients** als Anzahl pro Standort und Gerät sowie optional als Device-Tracker
   für die Anwesenheitserkennung
 
@@ -142,6 +144,10 @@ Home Assistant automatisch einen neuen an.
 - Verbundene Clients gesamt, kabelgebunden und WLAN
 - VPN- und Gast-Clients (standardmäßig deaktiviert)
 - Anzahl adoptierter Geräte
+- Anzahl der Netzwerke (VLANs) (Diagnose, ab UniFi Network 10)
+- Je VPN-Server ein Binärsensor „VPN-Server <Name>“ (Diagnose): ob der Server aktiviert ist,
+  mit dem VPN-Typ (WireGuard, OpenVPN, …) als Attribut. Ob gerade jemand verbunden ist,
+  liefert die API nicht. In UniFi gelöschte Server verschwinden automatisch.
 - UniFi-Network-Version (Diagnose): Version der UniFi-Network-Anwendung, zugleich
   als Firmware-Version des Standort-Geräts angezeigt; wird stündlich geprüft
   (`GET /v1/info`)
@@ -178,6 +184,28 @@ unter „Diagnose“.
 
 PoE lässt sich über die offizielle API nicht dauerhaft ein- oder ausschalten, und
 die Leistungsaufnahme wird nicht geliefert.
+
+**Pro WLAN** (ein eigenes Gerät je WLAN, alle Entitäten als Diagnose)
+- Aktiviert, Versteckt (SSID wird nicht ausgestrahlt) und Client-Isolation (Binärsensoren)
+- Sicherheit (Offen, WPA2, WPA2/WPA3, WPA3, jeweils auch Enterprise)
+- Frequenzbänder (z. B. „2.4 / 5 / 6 GHz“; bei IoT-optimierten WLANs nicht gemeldet)
+- Netzwerk: Name des zugeordneten Netzwerks, „Native“ für das native Netzwerk
+- Typ (Standard oder IoT-optimiert)
+- Band Steering, Multi-Link Operation (Wi-Fi 7) und Fast Roaming (Binärsensoren, nur wenn
+  UniFi die Einstellung für das WLAN meldet)
+- Protected Management Frames (Erforderlich, Optional, Deaktiviert; nur bei WPA2 und WPA2/WPA3)
+
+- Passwort (standardmäßig deaktiviert; nur bei WLANs mit Passwort, also nicht bei offenen und
+  Enterprise-WLANs)
+
+**Hinweis zum Passwort:** Wer den Sensor einschaltet, macht das WLAN-Passwort im Klartext für
+alle sichtbar, die die Entität in Home Assistant sehen, und Home Assistant speichert es im
+Verlauf. In Log und Diagnosedaten steht es nicht. Zusätzliche Passwörter je Netzwerk
+(Pre-Shared Keys) werden nicht ausgelesen.
+
+Die WLAN-Konfiguration wird alle 5 Minuten abgefragt (eine Anfrage je WLAN). Die API liefert nur die Konfiguration: Clients oder Durchsatz
+je WLAN gibt es nicht. WLANs, die in UniFi gelöscht wurden, verschwinden automatisch. UniFi
+Network vor Version 10 bietet diese Daten nicht an; dann entstehen keine WLAN-Geräte.
 
 Statistik- und Portwerte gibt es nur für Geräte, die online sind.
 Sie werden nach dem Start im Hintergrund geladen; bis dahin sind die
@@ -258,7 +286,7 @@ der `configuration.yaml`. Zusätzlich gilt:
 
 - Der API-Schlüssel wird im UI als verdecktes Feld angezeigt und nie vorausgefüllt.
 - API-Schlüssel und Host werden in Diagnosedaten geschwärzt und nicht geloggt.
-  Diagnosedaten enthalten keine Client-Namen oder -Adressen.
+  Diagnosedaten enthalten keine Client-Namen oder -Adressen und keine WLAN-Namen.
 - SSL-Prüfung ist standardmäßig aktiviert.
 - Es wird kein Benutzerpasswort gespeichert; der API-Schlüssel kann in UniFi
   jederzeit widerrufen werden.

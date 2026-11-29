@@ -22,6 +22,11 @@ DEFAULT_TRACK_CLIENTS: Final = True
 # The Network application version rarely changes; check it once per hour.
 APPLICATION_INFO_INTERVAL: Final = 3600
 
+# WLAN configuration rarely changes and needs one request per WLAN.
+WIFI_INTERVAL: Final = 300
+# Identifier prefix of WLAN devices, to tell them apart from UniFi devices.
+WIFI_DEVICE_PREFIX: Final = "wifi_"
+
 # Limit parallel statistics requests (one request per device).
 STATISTICS_PARALLEL_REQUESTS: Final = 4
 

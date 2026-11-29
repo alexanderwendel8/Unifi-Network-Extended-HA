@@ -14,10 +14,13 @@ from custom_components.unifi_network_extended.api import (
     UnifiDevice,
     UnifiDeviceDetails,
     UnifiDeviceStatistics,
+    UnifiNetwork,
     UnifiPort,
     UnifiPortPoe,
     UnifiRadio,
     UnifiSite,
+    UnifiVpnServer,
+    UnifiWifiBroadcast,
 )
 from custom_components.unifi_network_extended.const import CONF_SITE_ID, DOMAIN
 
@@ -193,6 +196,43 @@ def config_entry(hass: HomeAssistant) -> MockConfigEntry:
     return entry
 
 
+IOT_NETWORK = UnifiNetwork(id="net-iot", name="IoT", vlan_id=20)
+WIREGUARD = UnifiVpnServer(id="vpn-wg", name="Home", type="WIREGUARD", enabled=True)
+
+HOME_WIFI = UnifiWifiBroadcast(
+    id="wifi-home",
+    name="Home",
+    enabled=True,
+    type="STANDARD",
+    security="WPA2_WPA3_PERSONAL",
+    hidden=False,
+    client_isolation=False,
+    frequencies_ghz=(2.4, 5, 6),
+    network_id=None,
+    passphrase="home-wifi-passphrase",
+    band_steering=True,
+    mlo=False,
+    fast_roaming=True,
+    pmf_mode="OPTIONAL",
+)
+IOT_WIFI = UnifiWifiBroadcast(
+    id="wifi-iot",
+    name="IoT",
+    enabled=False,
+    type="IOT_OPTIMIZED",
+    security="WPA2_PERSONAL",
+    hidden=True,
+    client_isolation=True,
+    frequencies_ghz=None,
+    network_id=IOT_NETWORK.id,
+)
+WIFI_BROADCASTS = {wifi.id: wifi for wifi in (HOME_WIFI, IOT_WIFI)}
+
+
+async def _wifi_broadcast(site_id: str, broadcast_id: str) -> UnifiWifiBroadcast:
+    return WIFI_BROADCASTS[broadcast_id]
+
+
 @pytest.fixture
 def mock_api() -> Generator[dict[str, AsyncMock]]:
     """Patch all API client methods with sample data."""
@@ -215,6 +255,12 @@ def mock_api() -> Generator[dict[str, AsyncMock]]:
             f"{API}.async_get_device_details", side_effect=_device_details
         ) as details,
         patch(f"{API}.async_power_cycle_port", return_value=None) as power_cycle,
+        patch(
+            f"{API}.async_get_wifi_broadcast_ids", return_value=list(WIFI_BROADCASTS)
+        ) as wifi_ids,
+        patch(f"{API}.async_get_wifi_broadcast", side_effect=_wifi_broadcast) as wifi,
+        patch(f"{API}.async_get_networks", return_value=[IOT_NETWORK]) as networks,
+        patch(f"{API}.async_get_vpn_servers", return_value=[WIREGUARD]) as vpn_servers,
     ):
         yield {
             "application_version": application_version,
@@ -225,4 +271,8 @@ def mock_api() -> Generator[dict[str, AsyncMock]]:
             "restart": restart,
             "details": details,
             "power_cycle": power_cycle,
+            "wifi_ids": wifi_ids,
+            "wifi": wifi,
+            "networks": networks,
+            "vpn_servers": vpn_servers,
         }

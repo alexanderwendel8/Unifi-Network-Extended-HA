@@ -668,6 +668,30 @@ async def test_invalid_api_data_only_affects_the_invalid_entries(
     aioclient_mock.get(
         f"{API_BASE}/devices/{ACCESS_POINT.id}", json={"interfaces": ["ports"]}
     )
+    aioclient_mock.get(
+        f"{API_BASE}/wifi/broadcasts?offset=0&limit=200",
+        json=_api_page([{"id": "w1"}, {"id": "w2"}]),
+    )
+    wifi = {
+        "name": "Home",
+        "type": "STANDARD",
+        "enabled": True,
+        "hideName": False,
+        "clientIsolationEnabled": False,
+        "securityConfiguration": {"type": "OPEN"},
+    }
+    aioclient_mock.get(f"{API_BASE}/wifi/broadcasts/w1", json={"id": "w1", **wifi})
+    # A WLAN without the required hideName.
+    aioclient_mock.get(
+        f"{API_BASE}/wifi/broadcasts/w2",
+        json={"id": "w2", **{k: v for k, v in wifi.items() if k != "hideName"}},
+    )
+    aioclient_mock.get(
+        f"{API_BASE}/networks?offset=0&limit=200", json=_api_page([{"id": "n1"}])
+    )
+    aioclient_mock.get(
+        f"{API_BASE}/vpn/servers?offset=0&limit=200", json=_api_page([{"id": "v1"}])
+    )
 
     await _setup(hass, config_entry)
 
@@ -686,6 +710,9 @@ async def test_invalid_api_data_only_affects_the_invalid_entries(
     assert not er.async_get(hass).async_get_entity_id(
         "binary_sensor", DOMAIN, "dev-gw_port2_link"
     )
+    # Only the invalid WLAN is skipped.
+    assert _state(hass, "wifi_w1_security") == "open"
+    assert _get_device(hass, config_entry, "wifi_w2") is None
     assert "Unexpected error" not in caplog.text
 
     warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
@@ -696,5 +723,8 @@ async def test_invalid_api_data_only_affects_the_invalid_entries(
         "port skipped: field 'idx' has an unexpected type" in w for w in warnings
     )
     assert any("{siteId}/devices/{deviceId}" in w for w in warnings)
+    assert any("field 'hideName' is missing" in w for w in warnings)
+    assert any("network skipped: field 'name' is missing" in w for w in warnings)
+    assert any("vpn server skipped: field 'name' is missing" in w for w in warnings)
     for text in (SECRET_CLIENT_NAME, SECRET_MAC, "192.168.1.1", "secret-key"):
         assert text not in caplog.text

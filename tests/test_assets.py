@@ -8,6 +8,8 @@ from PIL import Image
 from custom_components.unifi_network_extended.binary_sensor import (
     FIRMWARE_UPDATE,
     PORT_BINARY_SENSORS,
+    VPN_SERVER_ENABLED,
+    WIFI_BINARY_SENSORS,
 )
 from custom_components.unifi_network_extended.button import POE_POWER_CYCLE
 from custom_components.unifi_network_extended.sensor import (
@@ -20,9 +22,14 @@ from custom_components.unifi_network_extended.sensor import (
     PORT_SENSORS,
     RADIO_SENSORS,
     RADIO_TX_RETRIES_SENSOR,
+    SITE_NETWORKS_SENSOR,
     SITE_SENSORS,
     STATISTICS_SENSORS,
     UPTIME_SENSOR,
+    WIFI_PMF_MODES,
+    WIFI_SECURITY_TYPES,
+    WIFI_SENSORS,
+    WIFI_TYPES,
 )
 
 COMPONENT = Path(__file__).parents[1] / "custom_components" / "unifi_network_extended"
@@ -41,8 +48,10 @@ def test_every_sensor_has_an_icon_and_a_name() -> None:
             *PORT_SENSORS,
             *DETAILS_SENSORS,
             *RADIO_SENSORS,
+            *WIFI_SENSORS,
             RADIO_TX_RETRIES_SENSOR,
             DEVICE_CLIENTS_SENSOR,
+            SITE_NETWORKS_SENSOR,
             UPTIME_SENSOR,
             NETWORK_VERSION_SENSOR,
         )
@@ -101,3 +110,23 @@ def test_radio_sensor_names_contain_band() -> None:
         strings = json.loads((COMPONENT / language).read_text())["entity"]["sensor"]
         for description in (*RADIO_SENSORS, RADIO_TX_RETRIES_SENSOR):
             assert "{band}" in strings[description.translation_key]["name"]
+
+
+def test_wifi_entities_have_icons_and_names() -> None:
+    """WLAN binary sensors have icons and names; security states are translated."""
+    icons = json.loads((COMPONENT / "icons.json").read_text())["entity"]
+    for language in ("strings.json", "translations/de.json", "translations/en.json"):
+        strings = json.loads((COMPONENT / language).read_text())["entity"]
+        for description in WIFI_BINARY_SENSORS:
+            key = description.translation_key
+            assert icons["binary_sensor"][key]["default"].startswith("mdi:")
+            assert strings["binary_sensor"][key]["name"]
+        for key, options in (
+            ("wifi_security", WIFI_SECURITY_TYPES),
+            ("wifi_type", WIFI_TYPES),
+            ("wifi_pmf_mode", WIFI_PMF_MODES),
+        ):
+            assert set(strings["sensor"][key]["state"]) == set(options)
+        vpn_key = VPN_SERVER_ENABLED.translation_key
+        assert icons["binary_sensor"][vpn_key]["default"].startswith("mdi:")
+        assert "{name}" in strings["binary_sensor"][vpn_key]["name"]
