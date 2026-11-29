@@ -244,6 +244,9 @@
       },
       "wifi_network": {
         "name": "Network"
+      },
+      "wifi_password": {
+        "name": "Password"
       }
     },
     "button": {

@@ -123,6 +123,9 @@
       },
       "wifi_network": {
         "default": "mdi:lan"
+      },
+      "wifi_password": {
+        "default": "mdi:key"
       }
     },
     "binary_sensor": {

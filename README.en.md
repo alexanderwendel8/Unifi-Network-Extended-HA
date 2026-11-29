@@ -182,8 +182,15 @@ power draw is not provided.
 - Frequency bands (e.g. “2.4 / 5 / 6 GHz”; not reported for IoT-optimized WLANs)
 - Network: name of the assigned network, “Native” for the native network
 
-The WLAN configuration is polled every 5 minutes (one request per WLAN). The integration does
-not read the Wi-Fi password. The API only provides the configuration: there are no clients or
+- Password (disabled by default; only for WLANs with a password, so not for open and
+  enterprise WLANs)
+
+**Note on the password:** Enabling the sensor makes the Wi-Fi password visible in plain text
+to everyone who can see the entity in Home Assistant, and Home Assistant stores it in the
+history. It is not written to the log or the diagnostics. Additional passwords per network
+(pre-shared keys) are not read.
+
+The WLAN configuration is polled every 5 minutes (one request per WLAN). The API only provides the configuration: there are no clients or
 throughput per WLAN. WLANs deleted in UniFi disappear automatically. UniFi Network before
 version 10 does not offer this data; no WLAN devices are created then.
 

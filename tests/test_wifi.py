@@ -32,6 +32,9 @@ from custom_components.unifi_network_extended.const import (
     DOMAIN,
     WIFI_INTERVAL,
 )
+from custom_components.unifi_network_extended.diagnostics import (
+    async_get_config_entry_diagnostics,
+)
 
 from .conftest import HOME_WIFI, IOT_WIFI, SITE
 from .test_entities import _get_device, _setup
@@ -81,10 +84,10 @@ async def _refresh(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
     await hass.async_block_till_done(wait_background_tasks=True)
 
 
-async def test_api_reads_wifi_without_secrets(
+async def test_api_reads_wifi(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    """WLAN details are read; passphrases are never stored."""
+    """WLAN details are read; the passphrase is not part of the repr."""
     aioclient_mock.get(
         f"{BASE}/wifi/broadcasts?offset=0&limit=200",
         json=_page([{"id": "w1", "name": "Home"}, {"name": "no id"}]),
@@ -108,8 +111,11 @@ async def test_api_reads_wifi_without_secrets(
         client_isolation=True,
         frequencies_ghz=(2.4, 5),
         network_id="n1",
+        passphrase=SECRET_PASSPHRASE,
     )
+    # Never shown when the object is logged; additional keys are not read.
     assert SECRET_PASSPHRASE not in repr(broadcast)
+    assert "other" not in repr(broadcast)
     assert await client.async_get_networks("s1") == [
         UnifiNetwork(id="n1", name="IoT", vlan_id=20)
     ]
@@ -164,8 +170,10 @@ async def test_wifi_entities(
     assert device.model == "Wi-Fi network"
     assert device.entry_type is dr.DeviceEntryType.SERVICE
     assert device.via_device_id == site.id
-    entities = er.async_entries_for_device(registry, device.id)
-    assert len(entities) == 6
+    entities = er.async_entries_for_device(
+        registry, device.id, include_disabled_entities=True
+    )
+    assert len(entities) == 7
     assert {entity.entity_category for entity in entities} == {
         EntityCategory.DIAGNOSTIC
     }
@@ -252,3 +260,37 @@ async def test_wifi_update_fails(
     mock_api["networks"].side_effect = UnifiInvalidAuth("HTTP 401")
     await _refresh(hass, freezer)
     assert config_entry.async_get_active_flows(hass, {"reauth"})
+
+
+async def test_wifi_password_sensor(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_api: dict[str, AsyncMock],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The password sensor is disabled by default and only exists with a passphrase."""
+    caplog.set_level("DEBUG")
+    await _setup(hass, config_entry)
+    registry = er.async_get(hass)
+
+    entity_id = registry.async_get_entity_id(
+        "sensor", DOMAIN, f"wifi_{HOME_WIFI.id}_password"
+    )
+    entry = registry.async_get(entity_id)
+    assert entry.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert entry.entity_category is EntityCategory.DIAGNOSTIC
+    assert hass.states.get(entity_id) is None
+    # The IoT WLAN of the fixture has no passphrase (e.g. open or enterprise).
+    assert not registry.async_get_entity_id(
+        "sensor", DOMAIN, f"wifi_{IOT_WIFI.id}_password"
+    )
+
+    registry.async_update_entity(entity_id, disabled_by=None)
+    await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(entity_id).state == HOME_WIFI.passphrase
+
+    # Neither the log nor the diagnostics contain the passphrase.
+    assert HOME_WIFI.passphrase not in caplog.text
+    diagnostics = await async_get_config_entry_diagnostics(hass, config_entry)
+    assert HOME_WIFI.passphrase not in str(diagnostics)

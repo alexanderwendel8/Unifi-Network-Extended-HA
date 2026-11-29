@@ -207,6 +207,7 @@ HOME_WIFI = UnifiWifiBroadcast(
     client_isolation=False,
     frequencies_ghz=(2.4, 5, 6),
     network_id=None,
+    passphrase="home-wifi-passphrase",
 )
 IOT_WIFI = UnifiWifiBroadcast(
     id="wifi-iot",

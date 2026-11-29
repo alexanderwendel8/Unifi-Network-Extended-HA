@@ -460,6 +460,16 @@ WIFI_SENSORS: tuple[UnifiWifiSensorDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=_wifi_network,
     ),
+    UnifiWifiSensorDescription(
+        key="password",
+        translation_key="wifi_password",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        # A secret: only shown (and recorded) if the user enables the entity.
+        entity_registry_enabled_default=False,
+        # Open and enterprise WLANs have no passphrase.
+        exists_fn=lambda broadcast: broadcast.passphrase is not None,
+        value_fn=lambda broadcast, _: broadcast.passphrase,
+    ),
 )
 
 RADIO_TX_RETRIES_SENSOR = SensorEntityDescription(

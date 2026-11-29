@@ -187,8 +187,15 @@ die Leistungsaufnahme wird nicht geliefert.
 - Frequenzbänder (z. B. „2.4 / 5 / 6 GHz“; bei IoT-optimierten WLANs nicht gemeldet)
 - Netzwerk: Name des zugeordneten Netzwerks, „Native“ für das native Netzwerk
 
-Die WLAN-Konfiguration wird alle 5 Minuten abgefragt (eine Anfrage je WLAN). Das WLAN-Passwort
-liest die Integration nicht aus. Die API liefert nur die Konfiguration: Clients oder Durchsatz
+- Passwort (standardmäßig deaktiviert; nur bei WLANs mit Passwort, also nicht bei offenen und
+  Enterprise-WLANs)
+
+**Hinweis zum Passwort:** Wer den Sensor einschaltet, macht das WLAN-Passwort im Klartext für
+alle sichtbar, die die Entität in Home Assistant sehen, und Home Assistant speichert es im
+Verlauf. In Log und Diagnosedaten steht es nicht. Zusätzliche Passwörter je Netzwerk
+(Pre-Shared Keys) werden nicht ausgelesen.
+
+Die WLAN-Konfiguration wird alle 5 Minuten abgefragt (eine Anfrage je WLAN). Die API liefert nur die Konfiguration: Clients oder Durchsatz
 je WLAN gibt es nicht. WLANs, die in UniFi gelöscht wurden, verschwinden automatisch. UniFi
 Network vor Version 10 bietet diese Daten nicht an; dann entstehen keine WLAN-Geräte.
 

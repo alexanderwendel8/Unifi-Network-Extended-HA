@@ -302,8 +302,9 @@ class UnifiNetwork:
 class UnifiWifiBroadcast:
     """A WLAN ("Wifi broadcast details").
 
-    Only non-secret settings are read: passphrases and pre-shared keys of the
-    security configuration are never stored.
+    The passphrase is kept in memory for the password sensor (disabled by
+    default) and excluded from the repr, so it never ends up in a log message.
+    Additional pre-shared keys per network are not read.
     """
 
     id: str
@@ -317,6 +318,8 @@ class UnifiWifiBroadcast:
     frequencies_ghz: tuple[float, ...] | None
     # ID of the assigned network; None for the native network.
     network_id: str | None
+    # Passphrase of personal (WPA2/WPA3) security, None for open and enterprise.
+    passphrase: str | None = field(default=None, repr=False)
 
     @classmethod
     def from_api(
@@ -347,6 +350,7 @@ class UnifiWifiBroadcast:
                 )
             ),
             network_id=_optional(network, "networkId", str),
+            passphrase=_optional(security, "passphrase", str),
         )
 
 

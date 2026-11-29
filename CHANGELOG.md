@@ -10,10 +10,12 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 ### Entitäten
 
 - Neu: **WLANs** als eigene Geräte unter dem Standort, mit Diagnose-Entitäten je WLAN:
-  Sicherheit, Frequenzbänder, Netzwerk sowie Aktiviert, Versteckt und Client-Isolation. Die
-  Konfiguration wird alle 5 Minuten abgefragt; das WLAN-Passwort wird nicht ausgelesen. In
-  UniFi gelöschte WLANs werden automatisch entfernt. Benötigt UniFi Network 10 oder neuer;
-  ältere Versionen bekommen keine WLAN-Geräte.
+  Sicherheit, Frequenzbänder, Netzwerk sowie Aktiviert, Versteckt und Client-Isolation. Dazu
+  ein Sensor **Passwort**, standardmäßig deaktiviert: eingeschaltet zeigt er das WLAN-Passwort
+  im Klartext, und Home Assistant speichert es im Verlauf; in Log und Diagnosedaten steht es
+  nicht. Die Konfiguration wird alle 5 Minuten abgefragt. In UniFi gelöschte WLANs werden
+  automatisch entfernt. Benötigt UniFi Network 10 oder neuer; ältere Versionen bekommen keine
+  WLAN-Geräte.
 - Die Port-Sensoren **Geschwindigkeit** und **PoE-Status** stehen auf der Geräteseite jetzt unter
   „Diagnose“ statt unter „Sensoren“; unter „Sensoren“ bleibt je Port nur die Verbindung. Das
   entspricht der Einordnung in der offiziellen UniFi-Integration. Entitäts-IDs, Werte, Verlauf
