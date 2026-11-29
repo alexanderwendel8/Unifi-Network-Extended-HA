@@ -197,11 +197,16 @@ die Leistungsaufnahme wird nicht geliefert.
 
 - Passwort (standardmäßig deaktiviert; nur bei WLANs mit Passwort, also nicht bei offenen und
   Enterprise-WLANs)
+- QR-Code (Bild, standardmäßig deaktiviert): zum Verbinden mit der Kamera des Smartphones,
+  z. B. als Bild-Karte auf einem Dashboard für Gäste. Enthält Name, Passwort und die
+  Einstellung „versteckt“ und wird neu erzeugt, wenn sich davon etwas ändert. Für offene WLANs
+  ohne Passwort; für Enterprise-WLANs gibt es keinen QR-Code.
 
-**Hinweis zum Passwort:** Wer den Sensor einschaltet, macht das WLAN-Passwort im Klartext für
-alle sichtbar, die die Entität in Home Assistant sehen, und Home Assistant speichert es im
-Verlauf. In Log und Diagnosedaten steht es nicht. Zusätzliche Passwörter je Netzwerk
-(Pre-Shared Keys) werden nicht ausgelesen.
+**Hinweis zu Passwort und QR-Code:** Wer den Sensor einschaltet, macht das WLAN-Passwort im
+Klartext für alle sichtbar, die die Entität in Home Assistant sehen, und Home Assistant
+speichert es im Verlauf. Der QR-Code enthält das Passwort ebenfalls; jeder, der das Bild sieht,
+kann sich verbinden. In Log und Diagnosedaten steht das Passwort nicht. Zusätzliche Passwörter
+je Netzwerk (Pre-Shared Keys) werden nicht ausgelesen.
 
 Die WLAN-Konfiguration wird alle 5 Minuten abgefragt (eine Anfrage je WLAN). Die API liefert nur die Konfiguration: Clients oder Durchsatz
 je WLAN gibt es nicht. WLANs, die in UniFi gelöscht wurden, verschwinden automatisch. UniFi

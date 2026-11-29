@@ -9,6 +9,10 @@ next release that section becomes the version number.
 
 ### Entities
 
+- New per WLAN: image **QR code** to connect with the smartphone camera, disabled by default
+  (it contains the password). For WLANs with a password and for open WLANs; it is recreated
+  when name, password or “hidden” change. For this the integration needs the library `segno`,
+  which Home Assistant installs automatically during the update.
 - New on the site (diagnostic, from UniFi Network 10): sensor **Networks** with the number of
   networks (VLANs) and one binary sensor **VPN server <name>** per VPN server that shows
   whether the server is enabled (VPN type as an attribute). The API provides no connection

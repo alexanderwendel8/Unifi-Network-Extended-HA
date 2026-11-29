@@ -130,3 +130,23 @@ def test_wifi_entities_have_icons_and_names() -> None:
         vpn_key = VPN_SERVER_ENABLED.translation_key
         assert icons["binary_sensor"][vpn_key]["default"].startswith("mdi:")
         assert "{name}" in strings["binary_sensor"][vpn_key]["name"]
+
+
+def test_runtime_requirements_are_installed_for_tests() -> None:
+    """requirements_test.txt pins every requirement of the manifest identically."""
+    manifest = json.loads((COMPONENT / "manifest.json").read_text())
+    test_requirements = (
+        (COMPONENT.parents[1] / "requirements_test.txt").read_text().splitlines()
+    )
+    assert manifest["requirements"]
+    for requirement in manifest["requirements"]:
+        assert requirement in test_requirements
+
+
+def test_image_entities_have_icons_and_names() -> None:
+    """The QR code image has an icon and a name in every language."""
+    icons = json.loads((COMPONENT / "icons.json").read_text())["entity"]["image"]
+    assert icons["wifi_qr_code"]["default"].startswith("mdi:")
+    for language in ("strings.json", "translations/de.json", "translations/en.json"):
+        strings = json.loads((COMPONENT / language).read_text())["entity"]["image"]
+        assert strings["wifi_qr_code"]["name"]
