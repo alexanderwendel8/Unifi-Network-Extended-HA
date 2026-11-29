@@ -26,7 +26,7 @@ password, and without unofficial endpoints. The specification in use is at
 
 Setup and configuration are done entirely in the Home Assistant user interface.
 
-> **Status:** Version 0.2.0 – tested on a real UniFi network
+> **Status:** Version 0.4.0 – tested on a real UniFi network
 > (see [Tested devices](#tested-devices)).
 
 ## Tested devices
@@ -36,7 +36,7 @@ Tested on a real UniFi network with the following environment and devices:
 | Environment | Version |
 |---|---|
 | Home Assistant | 2026.11.2 (Home Assistant OS 18.4) |
-| UniFi Network Extended | 0.2.0 |
+| UniFi Network Extended | 0.4.0 |
 | UniFi Network API (specification) | 11.0.97 |
 | UniFi Network application (sensor *UniFi Network version*) | 11.0.104 |
 
@@ -53,10 +53,12 @@ Tested on a real UniFi network with the following environment and devices:
 | U7 Mesh | Access point, Wi-Fi 7 | 8.8.14 |
 
 **Verified on the real network:** setup with API key and site, all sensors and
-binary sensors for site, devices, ports and radio bands, the uplink topology,
-clients per device, loading in the background (setup in about 1.5 s), stable
-values across reloads and restarts of Home Assistant, and installation and
-updates through the Marketplace.
+binary sensors for site, devices, ports, radio bands and WLANs, the QR code to
+join a WLAN, networks and VPN servers, the uplink topology, clients per device
+and device trackers, devices going offline and coming back, changing options,
+loading in the background (setup in about 1.5 s), stable values across reloads
+and restarts of Home Assistant, and installation and updates through the
+Marketplace, including pre-releases.
 
 **Not yet verified on the real network** (automated tests only): the *Restart*
 and *PoE power cycle* buttons, reconfiguration and reauthentication, multiple

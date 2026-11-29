@@ -28,7 +28,7 @@ Spezifikation liegt unter
 Einrichtung und Konfiguration erfolgen vollständig über die Oberfläche von
 Home Assistant.
 
-> **Status:** Version 0.2.0 – an einem echten UniFi-Netz getestet
+> **Status:** Version 0.4.0 – an einem echten UniFi-Netz getestet
 > (siehe [Getestete Geräte](#getestete-geräte)).
 
 ## Getestete Geräte
@@ -38,7 +38,7 @@ Getestet an einem echten UniFi-Netz mit folgender Umgebung und folgenden Geräte
 | Umgebung | Version |
 |---|---|
 | Home Assistant | 2026.11.2 (Home Assistant OS 18.4) |
-| UniFi Network Extended | 0.2.0 |
+| UniFi Network Extended | 0.4.0 |
 | UniFi Network API (Spezifikation) | 11.0.97 |
 | UniFi-Network-Anwendung (Sensor *UniFi-Network-Version*) | 11.0.104 |
 
@@ -55,10 +55,12 @@ Getestet an einem echten UniFi-Netz mit folgender Umgebung und folgenden Geräte
 | U7 Mesh | Access Point, Wi-Fi 7 | 8.8.14 |
 
 **Am echten Netz geprüft:** Einrichtung mit API-Schlüssel und Standort, alle
-Sensoren und Binärsensoren für Standort, Geräte, Ports und Funkbänder, die
-Uplink-Topologie, Clients pro Gerät, Start im Hintergrund (Einrichtung in rund
+Sensoren und Binärsensoren für Standort, Geräte, Ports, Funkbänder und WLANs, der
+QR-Code zum Verbinden mit einem WLAN, Netzwerke und VPN-Server, die
+Uplink-Topologie, Clients pro Gerät und Device-Tracker, Geräte, die offline gehen
+und wiederkommen, Optionen ändern, Start im Hintergrund (Einrichtung in rund
 1,5 s), stabile Werte über Reloads und Neustarts von Home Assistant sowie
-Installation und Updates über den Marketplace.
+Installation und Updates über den Marketplace, auch mit Vorabversionen.
 
 **Noch nicht am echten Netz geprüft** (nur mit automatischen Tests): die Knöpfe
 *Neu starten* und *PoE neu starten*, Neu konfigurieren und erneute Anmeldung,

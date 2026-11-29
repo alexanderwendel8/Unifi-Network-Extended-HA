@@ -7,6 +7,13 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ## Unreleased
 
+## 0.4.0
+
+WLANs in Home Assistant: jedes WLAN als eigenes Gerät mit seinen Einstellungen, optional mit
+Passwort und QR-Code zum Verbinden. Dazu die Sendeleistung je Funkband, Netzwerke und VPN-Server
+am Standort und die UniFi Network API 11.0.97. Mit den Vorabversionen 0.4.0b1 bis b5 an einem
+echten UniFi-Netz getestet (UniFi Network 11.0.104).
+
 ### Entitäten
 
 - Neu je WLAN: Bild **QR-Code** zum Verbinden mit der Smartphone-Kamera, standardmäßig
@@ -51,6 +58,8 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ### Dokumentation
 
+- README: Getestete Version auf 0.4.0 aktualisiert; „Am echten Netz geprüft“ um WLANs,
+  QR-Code, Vorabversionen und Offline-Geräte ergänzt.
 - README und Changelog gibt es jetzt auch auf Englisch (`README.en.md`, `CHANGELOG.en.md`).
   Beide Sprachfassungen werden gemeinsam gepflegt; ein Test prüft, dass Überschriften und
   Changelog-Einträge übereinstimmen.
