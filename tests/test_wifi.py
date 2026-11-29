@@ -7,7 +7,6 @@ from datetime import timedelta
 from unittest.mock import AsyncMock
 
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.components.image import async_get_image
 from homeassistant.config_entries import RELOAD_AFTER_UPDATE_DELAY
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, EntityCategory
 from homeassistant.core import HomeAssistant
@@ -432,9 +431,12 @@ async def test_wifi_qr_code_image(
     await hass.async_block_till_done(wait_background_tasks=True)
 
     first_state = hass.states.get(entity_id).state
-    first = await async_get_image(hass, entity_id)
-    assert first.content_type == "image/png"
-    assert first.content.startswith(b"\x89PNG")
+    # The entity is asked directly: the helper async_get_image is not available
+    # in the minimum supported Home Assistant version.
+    entity = hass.data["image"].get_entity(entity_id)
+    assert entity.content_type == "image/png"
+    first = await entity.async_image()
+    assert first.startswith(b"\x89PNG")
 
     # An unchanged WLAN keeps the image, a new password creates a new one.
     await _refresh(hass, freezer)
@@ -444,8 +446,9 @@ async def test_wifi_qr_code_image(
     mock_api["wifi_ids"].return_value = [HOME_WIFI.id]
     await _refresh(hass, freezer)
     assert hass.states.get(entity_id).state != first_state
-    second = await async_get_image(hass, entity_id)
-    assert second.content != first.content
+    second = await entity.async_image()
+    assert second.startswith(b"\x89PNG")
+    assert second != first
 
     # Changed to enterprise: no QR code anymore.
     mock_api["wifi"].return_value = replace(
