@@ -114,6 +114,15 @@
       },
       "radio_tx_retries": {
         "default": "mdi:wifi-refresh"
+      },
+      "wifi_security": {
+        "default": "mdi:shield-lock"
+      },
+      "wifi_bands": {
+        "default": "mdi:radio-tower"
+      },
+      "wifi_network": {
+        "default": "mdi:lan"
       }
     },
     "binary_sensor": {
@@ -128,6 +137,21 @@
         "state": {
           "off": "mdi:flash-off"
         }
+      },
+      "wifi_enabled": {
+        "default": "mdi:wifi",
+        "state": {
+          "off": "mdi:wifi-off"
+        }
+      },
+      "wifi_hidden": {
+        "default": "mdi:eye-off",
+        "state": {
+          "off": "mdi:eye"
+        }
+      },
+      "wifi_client_isolation": {
+        "default": "mdi:account-lock"
       }
     },
     "button": {

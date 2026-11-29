@@ -19,6 +19,8 @@ password, and without unofficial endpoints. The specification in use is at
   a *PoE power cycle* button
 - **Every radio band** of the access points with channel, channel width, Wi-Fi
   standard and TX retries
+- **Every Wi-Fi network** with security, frequency bands, network and the settings
+  enabled, hidden and client isolation
 - **Clients** as a count per site and per device, and optionally as device
   trackers for presence detection
 
@@ -174,6 +176,17 @@ everything else is under “Diagnostic”.
 PoE cannot be switched on or off permanently through the official API, and the
 power draw is not provided.
 
+**Per Wi-Fi network** (a separate device per WLAN, all entities are diagnostics)
+- Enabled, Hidden (SSID is not broadcast) and Client isolation (binary sensors)
+- Security (Open, WPA2, WPA2/WPA3, WPA3, each also as Enterprise)
+- Frequency bands (e.g. “2.4 / 5 / 6 GHz”; not reported for IoT-optimized WLANs)
+- Network: name of the assigned network, “Native” for the native network
+
+The WLAN configuration is polled every 5 minutes (one request per WLAN). The integration does
+not read the Wi-Fi password. The API only provides the configuration: there are no clients or
+throughput per WLAN. WLANs deleted in UniFi disappear automatically. UniFi Network before
+version 10 does not offer this data; no WLAN devices are created then.
+
 Statistics and port values only exist for devices that are online.
 They are loaded in the background after startup; until then the statistics
 sensors are briefly unavailable and the port entities appear as soon as their
@@ -251,7 +264,7 @@ Home Assistant (`<config>/.storage/core.config_entries`), not in
 
 - The API key is shown as a masked field in the UI and never pre-filled.
 - API key and host are redacted in diagnostics and not logged.
-  Diagnostics contain no client names or addresses.
+  Diagnostics contain no client names or addresses and no Wi-Fi network names.
 - SSL verification is enabled by default.
 - No user password is stored; the API key can be revoked in UniFi at any time.
 

@@ -86,6 +86,15 @@
       },
       "port_poe_enabled": {
         "name": "Port {port} PoE aktiviert"
+      },
+      "wifi_enabled": {
+        "name": "Aktiviert"
+      },
+      "wifi_hidden": {
+        "name": "Versteckt"
+      },
+      "wifi_client_isolation": {
+        "name": "Client-Isolation"
       }
     },
     "sensor": {
@@ -217,6 +226,24 @@
       },
       "radio_tx_retries": {
         "name": "{band} GHz TX-Wiederholungen"
+      },
+      "wifi_security": {
+        "name": "Sicherheit",
+        "state": {
+          "open": "Offen",
+          "wpa2_personal": "WPA2",
+          "wpa2_wpa3_personal": "WPA2/WPA3",
+          "wpa3_personal": "WPA3",
+          "wpa2_enterprise": "WPA2 Enterprise",
+          "wpa2_wpa3_enterprise": "WPA2/WPA3 Enterprise",
+          "wpa3_enterprise": "WPA3 Enterprise"
+        }
+      },
+      "wifi_bands": {
+        "name": "Frequenzbänder"
+      },
+      "wifi_network": {
+        "name": "Netzwerk"
       }
     },
     "button": {

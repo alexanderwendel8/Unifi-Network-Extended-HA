@@ -29,12 +29,15 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_STATISTICS_INTERVAL,
     DOMAIN,
+    WIFI_DEVICE_PREFIX,
 )
 from .coordinator import (
     UnifiApplicationInfoCoordinator,
     UnifiDeviceDetailsCoordinator,
     UnifiSiteCoordinator,
     UnifiStatisticsCoordinator,
+    UnifiWifiCoordinator,
+    wifi_device_identifier,
 )
 from .entity import MANUFACTURER, SITE_MODEL
 
@@ -56,6 +59,7 @@ class UnifiRuntimeData:
     statistics_coordinator: UnifiStatisticsCoordinator
     details_coordinator: UnifiDeviceDetailsCoordinator
     application_info_coordinator: UnifiApplicationInfoCoordinator
+    wifi_coordinator: UnifiWifiCoordinator
 
 
 type UnifiNetworkExtendedConfigEntry = ConfigEntry[UnifiRuntimeData]
@@ -148,6 +152,9 @@ async def async_setup_entry(
         entry.options.get(CONF_STATISTICS_INTERVAL, DEFAULT_STATISTICS_INTERVAL),
     )
 
+    # WLAN configuration: one request per WLAN, loaded in the background.
+    wifi_coordinator = UnifiWifiCoordinator(hass, entry, client, site, site_device.id)
+
     entry.runtime_data = UnifiRuntimeData(
         client=client,
         site=site,
@@ -155,6 +162,7 @@ async def async_setup_entry(
         statistics_coordinator=statistics_coordinator,
         details_coordinator=details_coordinator,
         application_info_coordinator=application_info_coordinator,
+        wifi_coordinator=wifi_coordinator,
     )
 
     # No update listener: the options flow (OptionsFlowWithReload) and the
@@ -169,6 +177,11 @@ async def async_setup_entry(
             lambda: _async_update_device_registry(hass, entry, site_coordinator)
         )
     )
+    entry.async_on_unload(
+        wifi_coordinator.async_add_listener(
+            lambda: _async_update_wifi_device_names(hass, entry, wifi_coordinator)
+        )
+    )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     # Statistics and ports need one request per device. Load them in parallel in
@@ -176,7 +189,9 @@ async def async_setup_entry(
     # unavailable (statistics) or are added (ports) once the data has arrived.
     entry.async_create_background_task(
         hass,
-        _async_load_device_data(statistics_coordinator, details_coordinator),
+        _async_load_device_data(
+            statistics_coordinator, details_coordinator, wifi_coordinator
+        ),
         f"{DOMAIN} {site.name} initial device data",
     )
     return True
@@ -224,17 +239,36 @@ def _async_update_device_registry(
             registry.async_update_device(device_entry.id, **changes)
 
 
+@callback
+def _async_update_wifi_device_names(
+    hass: HomeAssistant,
+    entry: UnifiNetworkExtendedConfigEntry,
+    coordinator: UnifiWifiCoordinator,
+) -> None:
+    """Write a changed WLAN name (SSID) to the device registry."""
+    registry = dr.async_get(hass)
+    for broadcast in coordinator.data.broadcasts.values():
+        device_entry = _async_get_registry_device(
+            registry, entry.entry_id, wifi_device_identifier(broadcast.id)
+        )
+        if device_entry is not None and device_entry.name != broadcast.name:
+            registry.async_update_device(device_entry.id, name=broadcast.name)
+
+
 async def _async_load_device_data(
     statistics_coordinator: UnifiStatisticsCoordinator,
     details_coordinator: UnifiDeviceDetailsCoordinator,
+    wifi_coordinator: UnifiWifiCoordinator,
 ) -> None:
-    """Run the first refresh of the per-device coordinators in parallel.
+    """Run the first refresh of the background coordinators in parallel.
 
     Errors are handled by the coordinators (logged, entities unavailable, reauth
     on an invalid API key) and retried at the next interval.
     """
     await asyncio.gather(
-        statistics_coordinator.async_refresh(), details_coordinator.async_refresh()
+        statistics_coordinator.async_refresh(),
+        details_coordinator.async_refresh(),
+        wifi_coordinator.async_refresh(),
     )
 
 
@@ -270,4 +304,9 @@ async def async_remove_config_entry_device(
     }
     if not unifi_ids or entry.runtime_data.site.id in unifi_ids:
         return False
-    return not unifi_ids & set(entry.runtime_data.site_coordinator.data.devices)
+    # WLANs and UniFi devices that UniFi still reports can't be deleted.
+    reported = set(entry.runtime_data.site_coordinator.data.devices) | {
+        f"{WIFI_DEVICE_PREFIX}{broadcast_id}"
+        for broadcast_id in entry.runtime_data.wifi_coordinator.data.broadcasts
+    }
+    return not unifi_ids & reported

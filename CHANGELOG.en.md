@@ -9,6 +9,11 @@ next release that section becomes the version number.
 
 ### Entities
 
+- New: **Wi-Fi networks** as separate devices below the site, with diagnostic entities per
+  WLAN: security, frequency bands, network, and enabled, hidden and client isolation. The
+  configuration is polled every 5 minutes; the Wi-Fi password is not read. WLANs deleted in
+  UniFi are removed automatically. Requires UniFi Network 10 or newer; older versions get no
+  WLAN devices.
 - The port sensors **link speed** and **PoE state** are now listed under “Diagnostic” instead of
   “Sensors” on the device page; under “Sensors” each port only keeps its link. This matches the
   classification in the official UniFi integration. Entity IDs, values, history and automations

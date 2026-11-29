@@ -26,6 +26,7 @@ from .api import (
     UnifiPort,
     UnifiRadio,
     UnifiSite,
+    UnifiWifiBroadcast,
 )
 from .const import DOMAIN
 from .coordinator import (
@@ -33,10 +34,13 @@ from .coordinator import (
     UnifiDeviceDetailsCoordinator,
     UnifiSiteCoordinator,
     UnifiStatisticsCoordinator,
+    UnifiWifiCoordinator,
+    wifi_device_identifier,
 )
 
 MANUFACTURER = "Ubiquiti"
 SITE_MODEL = "UniFi Network site"
+WIFI_MODEL = "Wi-Fi network"
 
 # Home Assistant 2026.8+ links child devices by the parent's registry ID
 # (`via_device_id`); `via_device` (parent identifier) is deprecated there and
@@ -407,3 +411,71 @@ def async_setup_radio_entities[DataT](
     _async_add_new_radios()
     entry.async_on_unload(coordinator.async_add_listener(_async_add_new_radios))
     _async_forget_removed_devices(entry, coordinator.site_coordinator, known)
+
+
+class UnifiWifiEntity(CoordinatorEntity[UnifiWifiCoordinator]):
+    """Entity of a WLAN; every WLAN is a service device below the site device."""
+
+    _attr_has_entity_name = True
+
+    def __init__(
+        self,
+        coordinator: UnifiWifiCoordinator,
+        description: EntityDescription,
+        broadcast_id: str,
+    ) -> None:
+        """Initialize the entity."""
+        super().__init__(coordinator)
+        self.entity_description = description
+        self.broadcast_id = broadcast_id
+        self._attr_unique_id = f"wifi_{broadcast_id}_{description.key}"
+        if SUPPORTS_VIA_DEVICE_ID:
+            via: dict[str, str | tuple[str, str]] = {
+                "via_device_id": coordinator.site_device_id
+            }
+        else:
+            via = {"via_device": (DOMAIN, coordinator.site.id)}
+        self._attr_device_info = DeviceInfo(
+            identifiers={wifi_device_identifier(broadcast_id)},
+            name=coordinator.data.broadcasts[broadcast_id].name,
+            manufacturer=MANUFACTURER,
+            model=WIFI_MODEL,
+            entry_type=DeviceEntryType.SERVICE,
+            **via,
+        )
+
+    @property
+    def broadcast(self) -> UnifiWifiBroadcast | None:
+        """Return the current WLAN data, None if it was deleted."""
+        return self.coordinator.data.broadcasts.get(self.broadcast_id)
+
+    @property
+    def available(self) -> bool:
+        """Unavailable if the WLAN was deleted or the update failed."""
+        return super().available and self.broadcast is not None
+
+
+def async_setup_wifi_entities(
+    entry: ConfigEntry,
+    coordinator: UnifiWifiCoordinator,
+    entity_factory: Callable[[str], Iterable[Entity]],
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Add WLAN entities now and for WLANs that appear later."""
+    known: set[str] = set()
+
+    @callback
+    def _async_add_new_broadcasts() -> None:
+        # Forget deleted WLANs, so they get new entities if they come back.
+        known.intersection_update(coordinator.data.broadcasts)
+        new_ids = set(coordinator.data.broadcasts) - known
+        known.update(new_ids)
+        if new_ids:
+            async_add_entities(
+                entity
+                for broadcast_id in new_ids
+                for entity in entity_factory(broadcast_id)
+            )
+
+    _async_add_new_broadcasts()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_new_broadcasts))

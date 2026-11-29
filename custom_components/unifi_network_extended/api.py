@@ -137,6 +137,10 @@ class UnifiInvalidAuth(UnifiApiError):
     """Raised when the API key is missing, invalid or lacks permissions."""
 
 
+class UnifiNotFound(UnifiApiError):
+    """Raised for HTTP 404, e.g. an endpoint an older Network version lacks."""
+
+
 class UnifiResponseError(UnifiApiError):
     """Raised when a response cannot be read (invalid JSON, unexpected content)."""
 
@@ -273,6 +277,76 @@ class UnifiRadio:
             channel_width_mhz=_required(data, "channelWidthMHz", int),
             channel=_optional(data, "channel", int),
             tx_power_mode=_optional(data, "txPowerMode", str),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class UnifiNetwork:
+    """A network (``GET /v1/sites/{siteId}/networks``, "Network overview")."""
+
+    id: str
+    name: str
+    vlan_id: int | None
+
+    @classmethod
+    def from_api(cls, data: Mapping[str, Any]) -> UnifiNetwork:
+        """Create from a "Network overview" object."""
+        return cls(
+            id=_required(data, "id", str),
+            name=_required(data, "name", str),
+            vlan_id=_optional(data, "vlanId", int),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class UnifiWifiBroadcast:
+    """A WLAN ("Wifi broadcast details").
+
+    Only non-secret settings are read: passphrases and pre-shared keys of the
+    security configuration are never stored.
+    """
+
+    id: str
+    name: str
+    enabled: bool
+    type: str  # STANDARD or IOT_OPTIMIZED
+    security: str  # OPEN, WPA2_PERSONAL, WPA2_WPA3_PERSONAL, WPA3_PERSONAL, ...
+    hidden: bool
+    client_isolation: bool
+    # 2.4, 5 and/or 6; None if not reported (IoT-optimized WLANs).
+    frequencies_ghz: tuple[float, ...] | None
+    # ID of the assigned network; None for the native network.
+    network_id: str | None
+
+    @classmethod
+    def from_api(
+        cls, data: Mapping[str, Any], on_invalid: InvalidEntryCallback | None = None
+    ) -> UnifiWifiBroadcast:
+        """Create from a "Wifi broadcast details" object."""
+        security = _object(
+            _required(data, "securityConfiguration", Mapping), "securityConfiguration"
+        )
+        network = _optional(data, "network", Mapping) or {}
+        frequencies = _optional(data, "broadcastingFrequenciesGHz", list)
+        return cls(
+            id=_required(data, "id", str),
+            name=_required(data, "name", str),
+            enabled=_required(data, "enabled", bool),
+            type=_required(data, "type", str),
+            security=_required(security, "type", str),
+            hidden=_required(data, "hideName", bool),
+            client_isolation=_required(data, "clientIsolationEnabled", bool),
+            frequencies_ghz=(
+                None
+                if frequencies is None
+                else tuple(
+                    sorted(
+                        _check_type("broadcastingFrequenciesGHz", value, _NUMBER)
+                        for value in frequencies
+                    )
+                )
+            ),
+            network_id=_optional(network, "networkId", str),
         )
 
 
@@ -579,6 +653,44 @@ class UnifiApiClient:
             UnifiDeviceDetails.from_api,
         )
 
+    async def async_get_networks(self, site_id: str) -> list[UnifiNetwork]:
+        """Return all networks (``GET /v1/sites/{siteId}/networks``)."""
+        return await self._async_get_list(
+            f"/v1/sites/{site_id}/networks",
+            "/v1/sites/{siteId}/networks",
+            UnifiNetwork.from_api,
+            "network",
+        )
+
+    async def async_get_wifi_broadcast_ids(self, site_id: str) -> list[str]:
+        """Return the IDs of all WLANs (``GET /v1/sites/{siteId}/wifi/broadcasts``).
+
+        The list ("Wifi broadcast overview") lacks settings such as ``hideName``;
+        they are read per WLAN with async_get_wifi_broadcast.
+        """
+        return await self._async_get_list(
+            f"/v1/sites/{site_id}/wifi/broadcasts",
+            "/v1/sites/{siteId}/wifi/broadcasts",
+            lambda data: _required(data, "id", str),
+            "wifi broadcast",
+        )
+
+    async def async_get_wifi_broadcast(
+        self, site_id: str, broadcast_id: str
+    ) -> UnifiWifiBroadcast:
+        """Return the details of a WLAN.
+
+        ``GET /v1/sites/{siteId}/wifi/broadcasts/{wifiBroadcastId}``
+        ("Wifi broadcast details").
+        """
+        return self._parse_object(
+            "/v1/sites/{siteId}/wifi/broadcasts/{wifiBroadcastId}",
+            await self._request(
+                "GET", f"/v1/sites/{site_id}/wifi/broadcasts/{broadcast_id}"
+            ),
+            UnifiWifiBroadcast.from_api,
+        )
+
     async def async_power_cycle_port(
         self, site_id: str, device_id: str, port_idx: int
     ) -> None:
@@ -649,7 +761,8 @@ class UnifiApiClient:
                         f"HTTP {response.status}: {await _error_message(response)}"
                     )
                 if response.status >= 400:
-                    raise UnifiApiError(
+                    error = UnifiNotFound if response.status == 404 else UnifiApiError
+                    raise error(
                         f"{method} {path} failed with HTTP {response.status}: "
                         f"{await _error_message(response)}"
                     )

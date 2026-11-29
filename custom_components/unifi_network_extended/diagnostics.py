@@ -44,6 +44,12 @@ async def async_get_config_entry_diagnostics(
                 for device in site_data.devices.values()
             ],
         },
+        # Only counts: WLAN names (SSIDs) can identify a household.
+        "wifi_coordinator": {
+            "last_update_success": runtime.wifi_coordinator.last_update_success,
+            "wifi_count": len(runtime.wifi_coordinator.data.broadcasts),
+            "network_count": len(runtime.wifi_coordinator.data.networks),
+        },
         "details_coordinator": {
             "last_update_success": runtime.details_coordinator.last_update_success,
             "device_count": len(runtime.details_coordinator.data),

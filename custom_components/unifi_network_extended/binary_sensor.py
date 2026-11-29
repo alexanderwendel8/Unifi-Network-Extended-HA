@@ -15,12 +15,14 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import UnifiNetworkExtendedConfigEntry
-from .api import UnifiPort
+from .api import UnifiPort, UnifiWifiBroadcast
 from .entity import (
     UnifiDeviceEntity,
     UnifiPortEntity,
     UnifiPortEntityDescription,
+    UnifiWifiEntity,
     async_setup_port_entities,
+    async_setup_wifi_entities,
 )
 
 PARALLEL_UPDATES = 0
@@ -60,6 +62,35 @@ PORT_BINARY_SENSORS: tuple[UnifiPortBinarySensorDescription, ...] = (
 )
 
 
+@dataclass(frozen=True, kw_only=True)
+class UnifiWifiBinarySensorDescription(BinarySensorEntityDescription):
+    """Describes a binary sensor of a WLAN."""
+
+    value_fn: Callable[[UnifiWifiBroadcast], bool]
+
+
+WIFI_BINARY_SENSORS: tuple[UnifiWifiBinarySensorDescription, ...] = (
+    UnifiWifiBinarySensorDescription(
+        key="enabled",
+        translation_key="wifi_enabled",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda broadcast: broadcast.enabled,
+    ),
+    UnifiWifiBinarySensorDescription(
+        key="hidden",
+        translation_key="wifi_hidden",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda broadcast: broadcast.hidden,
+    ),
+    UnifiWifiBinarySensorDescription(
+        key="client_isolation",
+        translation_key="wifi_client_isolation",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda broadcast: broadcast.client_isolation,
+    ),
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: UnifiNetworkExtendedConfigEntry,
@@ -84,6 +115,17 @@ async def async_setup_entry(
 
     _async_add_new_devices()
     entry.async_on_unload(coordinator.async_add_listener(_async_add_new_devices))
+
+    wifi_coordinator = entry.runtime_data.wifi_coordinator
+    async_setup_wifi_entities(
+        entry,
+        wifi_coordinator,
+        lambda broadcast_id: (
+            UnifiWifiBinarySensor(wifi_coordinator, description, broadcast_id)
+            for description in WIFI_BINARY_SENSORS
+        ),
+        async_add_entities,
+    )
 
     async_setup_port_entities(
         entry,
@@ -116,3 +158,16 @@ class UnifiPortBinarySensor(UnifiPortEntity, BinarySensorEntity):
         if (port := self.port) is None:
             return None
         return self.entity_description.value_fn(port)
+
+
+class UnifiWifiBinarySensor(UnifiWifiEntity, BinarySensorEntity):
+    """Binary sensor of a WLAN (enabled, hidden, client isolation)."""
+
+    entity_description: UnifiWifiBinarySensorDescription
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return the state."""
+        if (broadcast := self.broadcast) is None:
+            return None
+        return self.entity_description.value_fn(broadcast)

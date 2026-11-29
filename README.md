@@ -20,6 +20,8 @@ Spezifikation liegt unter
   PoE-Status und Knopf *PoE neu starten*
 - **Jedes Funkband** der Access Points mit Kanal, Kanalbreite, WLAN-Standard und
   TX-Wiederholungen
+- **Jedes WLAN** mit Sicherheit, Frequenzbändern, Netzwerk und den Einstellungen
+  Aktiviert, Versteckt und Client-Isolation
 - **Clients** als Anzahl pro Standort und Gerät sowie optional als Device-Tracker
   für die Anwesenheitserkennung
 
@@ -179,6 +181,17 @@ unter „Diagnose“.
 PoE lässt sich über die offizielle API nicht dauerhaft ein- oder ausschalten, und
 die Leistungsaufnahme wird nicht geliefert.
 
+**Pro WLAN** (ein eigenes Gerät je WLAN, alle Entitäten als Diagnose)
+- Aktiviert, Versteckt (SSID wird nicht ausgestrahlt) und Client-Isolation (Binärsensoren)
+- Sicherheit (Offen, WPA2, WPA2/WPA3, WPA3, jeweils auch Enterprise)
+- Frequenzbänder (z. B. „2.4 / 5 / 6 GHz“; bei IoT-optimierten WLANs nicht gemeldet)
+- Netzwerk: Name des zugeordneten Netzwerks, „Native“ für das native Netzwerk
+
+Die WLAN-Konfiguration wird alle 5 Minuten abgefragt (eine Anfrage je WLAN). Das WLAN-Passwort
+liest die Integration nicht aus. Die API liefert nur die Konfiguration: Clients oder Durchsatz
+je WLAN gibt es nicht. WLANs, die in UniFi gelöscht wurden, verschwinden automatisch. UniFi
+Network vor Version 10 bietet diese Daten nicht an; dann entstehen keine WLAN-Geräte.
+
 Statistik- und Portwerte gibt es nur für Geräte, die online sind.
 Sie werden nach dem Start im Hintergrund geladen; bis dahin sind die
 Statistik-Sensoren kurz nicht verfügbar und die Port-Entitäten erscheinen,
@@ -258,7 +271,7 @@ der `configuration.yaml`. Zusätzlich gilt:
 
 - Der API-Schlüssel wird im UI als verdecktes Feld angezeigt und nie vorausgefüllt.
 - API-Schlüssel und Host werden in Diagnosedaten geschwärzt und nicht geloggt.
-  Diagnosedaten enthalten keine Client-Namen oder -Adressen.
+  Diagnosedaten enthalten keine Client-Namen oder -Adressen und keine WLAN-Namen.
 - SSL-Prüfung ist standardmäßig aktiviert.
 - Es wird kein Benutzerpasswort gespeichert; der API-Schlüssel kann in UniFi
   jederzeit widerrufen werden.

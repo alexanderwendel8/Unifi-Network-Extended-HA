@@ -24,9 +24,19 @@ from .api import (
     UnifiDeviceDetails,
     UnifiDeviceStatistics,
     UnifiInvalidAuth,
+    UnifiNetwork,
+    UnifiNotFound,
+    UnifiResponseError,
     UnifiSite,
+    UnifiWifiBroadcast,
 )
-from .const import APPLICATION_INFO_INTERVAL, DOMAIN, STATISTICS_PARALLEL_REQUESTS
+from .const import (
+    APPLICATION_INFO_INTERVAL,
+    DOMAIN,
+    STATISTICS_PARALLEL_REQUESTS,
+    WIFI_DEVICE_PREFIX,
+    WIFI_INTERVAL,
+)
 
 if TYPE_CHECKING:
     from . import UnifiNetworkExtendedConfigEntry
@@ -117,10 +127,12 @@ class UnifiSiteCoordinator(DataUpdateCoordinator[UnifiSiteData]):
         registry = dr.async_get(self.hass)
         entry_id = self.config_entry.entry_id
         for device in dr.async_entries_for_config_entry(registry, entry_id):
+            # WLAN devices are managed by the WLAN coordinator.
             unifi_ids = {
                 identifier[1]
                 for identifier in device.identifiers
                 if identifier[0] == DOMAIN
+                and not identifier[1].startswith(WIFI_DEVICE_PREFIX)
             }
             if (
                 not unifi_ids
@@ -129,14 +141,118 @@ class UnifiSiteCoordinator(DataUpdateCoordinator[UnifiSiteData]):
                 or unifi_ids & current_ids
             ):
                 continue
-            _LOGGER.debug(
-                "Removing device %s, no longer reported by UniFi", device.name
-            )
-            if SINGLE_CONFIG_ENTRY_DEVICES:
-                registry.async_remove_device(device.id)
-            else:
-                # Deletes the device unless another config entry still uses it.
-                registry.async_update_device(device.id, remove_config_entry_id=entry_id)
+            _async_remove_device(registry, device, entry_id)
+
+
+def _async_remove_device(
+    registry: dr.DeviceRegistry, device: dr.DeviceEntry, entry_id: str
+) -> None:
+    """Remove a device (and its entities) that UniFi no longer reports."""
+    _LOGGER.debug("Removing device %s, no longer reported by UniFi", device.name)
+    if SINGLE_CONFIG_ENTRY_DEVICES:
+        registry.async_remove_device(device.id)
+    else:
+        # Deletes the device unless another config entry still uses it.
+        registry.async_update_device(device.id, remove_config_entry_id=entry_id)
+
+
+def wifi_device_identifier(broadcast_id: str) -> tuple[str, str]:
+    """Return the device registry identifier of a WLAN."""
+    return (DOMAIN, f"{WIFI_DEVICE_PREFIX}{broadcast_id}")
+
+
+@dataclass(frozen=True, slots=True)
+class UnifiWifiData:
+    """WLANs and networks of a site, keyed by their ID."""
+
+    broadcasts: dict[str, UnifiWifiBroadcast]
+    networks: dict[str, UnifiNetwork]
+
+
+class UnifiWifiCoordinator(DataUpdateCoordinator[UnifiWifiData]):
+    """Polls the configuration of the WLANs of a site.
+
+    Needs one request per WLAN (the list lacks most settings) and one for the
+    networks, to show the name of the assigned network. The configuration only
+    changes when someone edits it, so it is polled every few minutes.
+    """
+
+    config_entry: UnifiNetworkExtendedConfigEntry
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: UnifiNetworkExtendedConfigEntry,
+        client: UnifiApiClient,
+        site: UnifiSite,
+        site_device_id: str,
+    ) -> None:
+        """Initialize the coordinator."""
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN} {site.name} wifi",
+            update_interval=timedelta(seconds=WIFI_INTERVAL),
+            always_update=False,
+        )
+        self.client = client
+        self.site = site
+        # Registry ID of the site device, parent of the WLAN devices.
+        self.site_device_id = site_device_id
+        # Empty until the first refresh, which runs in the background after setup.
+        self.data = UnifiWifiData({}, {})
+
+    async def _async_update_data(self) -> UnifiWifiData:
+        """Fetch all WLANs and the networks."""
+        broadcasts: list[UnifiWifiBroadcast] = []
+        try:
+            try:
+                broadcast_ids, networks = await asyncio.gather(
+                    self.client.async_get_wifi_broadcast_ids(self.site.id),
+                    self.client.async_get_networks(self.site.id),
+                )
+            except UnifiNotFound:
+                # UniFi Network versions before 10 lack these endpoints: no WLAN
+                # entities, and nothing to report as an error.
+                _LOGGER.debug("WLAN configuration is not offered by this controller")
+                return UnifiWifiData({}, {})
+            for broadcast_id in broadcast_ids:
+                try:
+                    broadcasts.append(
+                        await self.client.async_get_wifi_broadcast(
+                            self.site.id, broadcast_id
+                        )
+                    )
+                except (UnifiNotFound, UnifiResponseError) as err:
+                    # Deleted in the meantime or unreadable (reported by the
+                    # client): only this WLAN is affected.
+                    _LOGGER.debug("WLAN skipped: %s", err)
+        except UnifiInvalidAuth as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
+        except UnifiApiError as err:
+            raise UpdateFailed(str(err)) from err
+        # Only reached after a complete, successful fetch.
+        self._async_remove_stale_devices(set(broadcast_ids))
+        return UnifiWifiData(
+            broadcasts={broadcast.id: broadcast for broadcast in broadcasts},
+            networks={network.id: network for network in networks},
+        )
+
+    def _async_remove_stale_devices(self, current_ids: set[str]) -> None:
+        """Remove the devices of WLANs that were deleted in UniFi."""
+        registry = dr.async_get(self.hass)
+        entry_id = self.config_entry.entry_id
+        current = {wifi_device_identifier(broadcast_id) for broadcast_id in current_ids}
+        for device in dr.async_entries_for_config_entry(registry, entry_id):
+            wifi_identifiers = {
+                identifier
+                for identifier in device.identifiers
+                if identifier[0] == DOMAIN
+                and identifier[1].startswith(WIFI_DEVICE_PREFIX)
+            }
+            if wifi_identifiers and not wifi_identifiers & current:
+                _async_remove_device(registry, device, entry_id)
 
 
 class UnifiApplicationInfoCoordinator(DataUpdateCoordinator[str]):
