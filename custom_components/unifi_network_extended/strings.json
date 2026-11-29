@@ -283,6 +283,11 @@
       "port_poe_power_cycle": {
         "name": "Port {port} PoE power cycle"
       }
+    },
+    "image": {
+      "wifi_qr_code": {
+        "name": "QR code"
+      }
     }
   },
   "exceptions": {

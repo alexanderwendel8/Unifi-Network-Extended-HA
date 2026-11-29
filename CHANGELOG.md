@@ -9,6 +9,10 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ### Entitäten
 
+- Neu je WLAN: Bild **QR-Code** zum Verbinden mit der Smartphone-Kamera, standardmäßig
+  deaktiviert (enthält das Passwort). Für WLANs mit Passwort und für offene WLANs; er wird neu
+  erzeugt, wenn sich Name, Passwort oder „versteckt“ ändern. Die Integration benötigt dafür die
+  Bibliothek `segno`, die Home Assistant beim Update automatisch installiert.
 - Neu am Standort (Diagnose, ab UniFi Network 10): Sensor **Netzwerke** mit der Anzahl der
   Netzwerke (VLANs) und je VPN-Server ein Binärsensor **VPN-Server <Name>**, der zeigt, ob der
   Server aktiviert ist (VPN-Typ als Attribut). Einen Verbindungsstatus liefert die API nicht.

@@ -67,6 +67,9 @@ jobs:
             # EXTRA_PACKAGES is unquoted on purpose: empty or a list of specs.
             # shellcheck disable=SC2086
             pip install "pytest-homeassistant-custom-component==$PLUGIN_VERSION" $EXTRA_PACKAGES
+            # Runtime requirements of the integration (everything but the plugin).
+            grep -v '^pytest-homeassistant-custom-component' requirements_test.txt \
+              | pip install -r /dev/stdin
           else
             pip install -r requirements_test.txt
           fi

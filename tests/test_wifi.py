@@ -7,6 +7,7 @@ from datetime import timedelta
 from unittest.mock import AsyncMock
 
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.config_entries import RELOAD_AFTER_UPDATE_DELAY
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -36,6 +37,7 @@ from custom_components.unifi_network_extended.const import (
 from custom_components.unifi_network_extended.diagnostics import (
     async_get_config_entry_diagnostics,
 )
+from custom_components.unifi_network_extended.image import wifi_qr_code_content
 
 from .conftest import HOME_WIFI, IOT_NETWORK, IOT_WIFI, SITE, WIREGUARD
 from .test_entities import _get_device, _setup
@@ -208,7 +210,7 @@ async def test_wifi_entities(
     entities = er.async_entries_for_device(
         registry, device.id, include_disabled_entities=True
     )
-    assert len(entities) == 12
+    assert len(entities) == 13
     assert {entity.entity_category for entity in entities} == {
         EntityCategory.DIAGNOSTIC
     }
@@ -382,3 +384,78 @@ async def test_site_configuration_entities(
     await _refresh(hass, freezer)
     assert registry.async_get("binary_sensor.default_vpn_server_home") is None
     assert hass.states.get("binary_sensor.default_vpn_server_office").state == STATE_ON
+
+
+def test_wifi_qr_code_content() -> None:
+    """The QR code uses the common Wi-Fi format and escapes special characters."""
+    assert (
+        wifi_qr_code_content(HOME_WIFI) == "WIFI:T:WPA;S:Home;P:home-wifi-passphrase;;"
+    )
+    special = replace(HOME_WIFI, name="My;Net", passphrase='p:a"ss', hidden=True)
+    assert wifi_qr_code_content(special) == 'WIFI:T:WPA;S:My\\;Net;P:p\\:a\\"ss;H:true;'
+    # Open WLANs have a QR code without password.
+    guest = replace(HOME_WIFI, name="Guest", security="OPEN", passphrase=None)
+    assert wifi_qr_code_content(guest) == "WIFI:S:Guest;;"
+    # Enterprise WLANs (no passphrase) cannot be joined with a QR code.
+    assert wifi_qr_code_content(replace(guest, security="WPA3_ENTERPRISE")) is None
+
+
+async def test_wifi_qr_code_image(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_api: dict[str, AsyncMock],
+    freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The QR code image is disabled by default and follows the WLAN settings."""
+    caplog.set_level("DEBUG")
+    await _setup(hass, config_entry)
+    registry = er.async_get(hass)
+
+    entity_id = registry.async_get_entity_id(
+        "image", DOMAIN, f"wifi_{HOME_WIFI.id}_qr_code"
+    )
+    entry = registry.async_get(entity_id)
+    assert entry.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert entry.entity_category is EntityCategory.DIAGNOSTIC
+    assert entry.device_id == _get_device(hass, config_entry, f"wifi_{HOME_WIFI.id}").id
+    # The IoT WLAN of the fixture has no passphrase and is not open.
+    assert not registry.async_get_entity_id(
+        "image", DOMAIN, f"wifi_{IOT_WIFI.id}_qr_code"
+    )
+
+    # Home Assistant reloads the entry shortly after an entity was enabled.
+    registry.async_update_entity(entity_id, disabled_by=None)
+    freezer.tick(timedelta(seconds=RELOAD_AFTER_UPDATE_DELAY + 1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    first_state = hass.states.get(entity_id).state
+    # The entity is asked directly: the helper async_get_image is not available
+    # in the minimum supported Home Assistant version.
+    entity = hass.data["image"].get_entity(entity_id)
+    assert entity.content_type == "image/png"
+    first = await entity.async_image()
+    assert first.startswith(b"\x89PNG")
+
+    # An unchanged WLAN keeps the image, a new password creates a new one.
+    await _refresh(hass, freezer)
+    assert hass.states.get(entity_id).state == first_state
+    mock_api["wifi"].side_effect = None
+    mock_api["wifi"].return_value = replace(HOME_WIFI, passphrase="new-passphrase")
+    mock_api["wifi_ids"].return_value = [HOME_WIFI.id]
+    await _refresh(hass, freezer)
+    assert hass.states.get(entity_id).state != first_state
+    second = await entity.async_image()
+    assert second.startswith(b"\x89PNG")
+    assert second != first
+
+    # Changed to enterprise: no QR code anymore.
+    mock_api["wifi"].return_value = replace(
+        HOME_WIFI, security="WPA3_ENTERPRISE", passphrase=None
+    )
+    await _refresh(hass, freezer)
+    assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
+
+    for secret in (HOME_WIFI.passphrase, "new-passphrase"):
+        assert secret not in caplog.text

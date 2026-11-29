@@ -192,11 +192,16 @@ power draw is not provided.
 
 - Password (disabled by default; only for WLANs with a password, so not for open and
   enterprise WLANs)
+- QR code (image, disabled by default): to connect with the camera of a smartphone, for
+  example as a picture card on a dashboard for guests. Contains name, password and the
+  “hidden” setting and is recreated when one of them changes. For open WLANs without a
+  password; enterprise WLANs have no QR code.
 
-**Note on the password:** Enabling the sensor makes the Wi-Fi password visible in plain text
-to everyone who can see the entity in Home Assistant, and Home Assistant stores it in the
-history. It is not written to the log or the diagnostics. Additional passwords per network
-(pre-shared keys) are not read.
+**Note on password and QR code:** Enabling the sensor makes the Wi-Fi password visible in
+plain text to everyone who can see the entity in Home Assistant, and Home Assistant stores it
+in the history. The QR code contains the password as well; anyone who sees the image can
+connect. The password is not written to the log or the diagnostics. Additional passwords per
+network (pre-shared keys) are not read.
 
 The WLAN configuration is polled every 5 minutes (one request per WLAN). The API only provides the configuration: there are no clients or
 throughput per WLAN. WLANs deleted in UniFi disappear automatically. UniFi Network before
