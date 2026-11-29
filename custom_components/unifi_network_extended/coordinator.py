@@ -6,7 +6,7 @@ The official UniFi Network API has no push mechanism, so data is polled.
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING
@@ -28,6 +28,7 @@ from .api import (
     UnifiNotFound,
     UnifiResponseError,
     UnifiSite,
+    UnifiVpnServer,
     UnifiWifiBroadcast,
 )
 from .const import (
@@ -163,18 +164,20 @@ def wifi_device_identifier(broadcast_id: str) -> tuple[str, str]:
 
 @dataclass(frozen=True, slots=True)
 class UnifiWifiData:
-    """WLANs and networks of a site, keyed by their ID."""
+    """WLANs, networks and VPN servers of a site, keyed by their ID."""
 
     broadcasts: dict[str, UnifiWifiBroadcast]
     networks: dict[str, UnifiNetwork]
+    vpn_servers: dict[str, UnifiVpnServer] = field(default_factory=dict)
 
 
 class UnifiWifiCoordinator(DataUpdateCoordinator[UnifiWifiData]):
-    """Polls the configuration of the WLANs of a site.
+    """Polls the configuration of a site: WLANs, networks and VPN servers.
 
-    Needs one request per WLAN (the list lacks most settings) and one for the
-    networks, to show the name of the assigned network. The configuration only
-    changes when someone edits it, so it is polled every few minutes.
+    Needs one request per WLAN (the list lacks most settings), one for the
+    networks (also to show the name of the network of a WLAN) and one for the
+    VPN servers. The configuration only changes when someone edits it, so it
+    is polled every few minutes.
     """
 
     config_entry: UnifiNetworkExtendedConfigEntry
@@ -208,9 +211,10 @@ class UnifiWifiCoordinator(DataUpdateCoordinator[UnifiWifiData]):
         broadcasts: list[UnifiWifiBroadcast] = []
         try:
             try:
-                broadcast_ids, networks = await asyncio.gather(
+                broadcast_ids, networks, vpn_servers = await asyncio.gather(
                     self.client.async_get_wifi_broadcast_ids(self.site.id),
                     self.client.async_get_networks(self.site.id),
+                    self.client.async_get_vpn_servers(self.site.id),
                 )
             except UnifiNotFound:
                 # UniFi Network versions before 10 lack these endpoints: no WLAN
@@ -237,6 +241,7 @@ class UnifiWifiCoordinator(DataUpdateCoordinator[UnifiWifiData]):
         return UnifiWifiData(
             broadcasts={broadcast.id: broadcast for broadcast in broadcasts},
             networks={network.id: network for network in networks},
+            vpn_servers={server.id: server for server in vpn_servers},
         )
 
     def _async_remove_stale_devices(self, current_ids: set[str]) -> None:

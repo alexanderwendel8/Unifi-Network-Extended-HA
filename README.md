@@ -144,6 +144,10 @@ Home Assistant automatisch einen neuen an.
 - Verbundene Clients gesamt, kabelgebunden und WLAN
 - VPN- und Gast-Clients (standardmäßig deaktiviert)
 - Anzahl adoptierter Geräte
+- Anzahl der Netzwerke (VLANs) (Diagnose, ab UniFi Network 10)
+- Je VPN-Server ein Binärsensor „VPN-Server <Name>“ (Diagnose): ob der Server aktiviert ist,
+  mit dem VPN-Typ (WireGuard, OpenVPN, …) als Attribut. Ob gerade jemand verbunden ist,
+  liefert die API nicht. In UniFi gelöschte Server verschwinden automatisch.
 - UniFi-Network-Version (Diagnose): Version der UniFi-Network-Anwendung, zugleich
   als Firmware-Version des Standort-Geräts angezeigt; wird stündlich geprüft
   (`GET /v1/info`)
@@ -186,6 +190,10 @@ die Leistungsaufnahme wird nicht geliefert.
 - Sicherheit (Offen, WPA2, WPA2/WPA3, WPA3, jeweils auch Enterprise)
 - Frequenzbänder (z. B. „2.4 / 5 / 6 GHz“; bei IoT-optimierten WLANs nicht gemeldet)
 - Netzwerk: Name des zugeordneten Netzwerks, „Native“ für das native Netzwerk
+- Typ (Standard oder IoT-optimiert)
+- Band Steering, Multi-Link Operation (Wi-Fi 7) und Fast Roaming (Binärsensoren, nur wenn
+  UniFi die Einstellung für das WLAN meldet)
+- Protected Management Frames (Erforderlich, Optional, Deaktiviert; nur bei WPA2 und WPA2/WPA3)
 
 - Passwort (standardmäßig deaktiviert; nur bei WLANs mit Passwort, also nicht bei offenen und
   Enterprise-WLANs)

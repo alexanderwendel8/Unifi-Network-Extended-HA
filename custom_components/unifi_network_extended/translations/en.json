@@ -95,6 +95,18 @@
       },
       "wifi_client_isolation": {
         "name": "Client isolation"
+      },
+      "wifi_band_steering": {
+        "name": "Band steering"
+      },
+      "wifi_mlo": {
+        "name": "Multi-link operation"
+      },
+      "wifi_fast_roaming": {
+        "name": "Fast roaming"
+      },
+      "vpn_server_enabled": {
+        "name": "VPN server {name}"
       }
     },
     "sensor": {
@@ -247,6 +259,24 @@
       },
       "wifi_password": {
         "name": "Password"
+      },
+      "wifi_type": {
+        "name": "Type",
+        "state": {
+          "standard": "Standard",
+          "iot_optimized": "IoT optimized"
+        }
+      },
+      "wifi_pmf_mode": {
+        "name": "Protected management frames",
+        "state": {
+          "required": "Required",
+          "optional": "Optional",
+          "disabled": "Disabled"
+        }
+      },
+      "networks": {
+        "name": "Networks"
       }
     },
     "button": {

@@ -320,6 +320,13 @@ class UnifiWifiBroadcast:
     network_id: str | None
     # Passphrase of personal (WPA2/WPA3) security, None for open and enterprise.
     passphrase: str | None = field(default=None, repr=False)
+    # Standard WLANs only; None if not reported.
+    band_steering: bool | None = None
+    mlo: bool | None = None
+    # Not part of open security; None if not reported.
+    fast_roaming: bool | None = None
+    # REQUIRED or OPTIONAL; None means disabled (WPA2 and WPA2/WPA3 only).
+    pmf_mode: str | None = None
 
     @classmethod
     def from_api(
@@ -351,6 +358,30 @@ class UnifiWifiBroadcast:
             ),
             network_id=_optional(network, "networkId", str),
             passphrase=_optional(security, "passphrase", str),
+            band_steering=_optional(data, "bandSteeringEnabled", bool),
+            mlo=_optional(data, "mloEnabled", bool),
+            fast_roaming=_optional(security, "fastRoamingEnabled", bool),
+            pmf_mode=_optional(security, "pmfMode", str),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class UnifiVpnServer:
+    """A VPN server (``GET /v1/sites/{siteId}/vpn/servers``, "VPN server overview")."""
+
+    id: str
+    name: str
+    type: str  # WIREGUARD, OPENVPN, L2TP, PPTP or UID
+    enabled: bool
+
+    @classmethod
+    def from_api(cls, data: Mapping[str, Any]) -> UnifiVpnServer:
+        """Create from a "VPN server overview" object."""
+        return cls(
+            id=_required(data, "id", str),
+            name=_required(data, "name", str),
+            type=_required(data, "type", str),
+            enabled=_required(data, "enabled", bool),
         )
 
 
@@ -664,6 +695,15 @@ class UnifiApiClient:
             "/v1/sites/{siteId}/networks",
             UnifiNetwork.from_api,
             "network",
+        )
+
+    async def async_get_vpn_servers(self, site_id: str) -> list[UnifiVpnServer]:
+        """Return all VPN servers (``GET /v1/sites/{siteId}/vpn/servers``)."""
+        return await self._async_get_list(
+            f"/v1/sites/{site_id}/vpn/servers",
+            "/v1/sites/{siteId}/vpn/servers",
+            UnifiVpnServer.from_api,
+            "vpn server",
         )
 
     async def async_get_wifi_broadcast_ids(self, site_id: str) -> list[str]:

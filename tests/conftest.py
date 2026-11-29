@@ -19,6 +19,7 @@ from custom_components.unifi_network_extended.api import (
     UnifiPortPoe,
     UnifiRadio,
     UnifiSite,
+    UnifiVpnServer,
     UnifiWifiBroadcast,
 )
 from custom_components.unifi_network_extended.const import CONF_SITE_ID, DOMAIN
@@ -196,6 +197,7 @@ def config_entry(hass: HomeAssistant) -> MockConfigEntry:
 
 
 IOT_NETWORK = UnifiNetwork(id="net-iot", name="IoT", vlan_id=20)
+WIREGUARD = UnifiVpnServer(id="vpn-wg", name="Home", type="WIREGUARD", enabled=True)
 
 HOME_WIFI = UnifiWifiBroadcast(
     id="wifi-home",
@@ -208,6 +210,10 @@ HOME_WIFI = UnifiWifiBroadcast(
     frequencies_ghz=(2.4, 5, 6),
     network_id=None,
     passphrase="home-wifi-passphrase",
+    band_steering=True,
+    mlo=False,
+    fast_roaming=True,
+    pmf_mode="OPTIONAL",
 )
 IOT_WIFI = UnifiWifiBroadcast(
     id="wifi-iot",
@@ -254,6 +260,7 @@ def mock_api() -> Generator[dict[str, AsyncMock]]:
         ) as wifi_ids,
         patch(f"{API}.async_get_wifi_broadcast", side_effect=_wifi_broadcast) as wifi,
         patch(f"{API}.async_get_networks", return_value=[IOT_NETWORK]) as networks,
+        patch(f"{API}.async_get_vpn_servers", return_value=[WIREGUARD]) as vpn_servers,
     ):
         yield {
             "application_version": application_version,
@@ -267,4 +274,5 @@ def mock_api() -> Generator[dict[str, AsyncMock]]:
             "wifi_ids": wifi_ids,
             "wifi": wifi,
             "networks": networks,
+            "vpn_servers": vpn_servers,
         }

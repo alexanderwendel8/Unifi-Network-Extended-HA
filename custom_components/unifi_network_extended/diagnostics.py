@@ -49,6 +49,7 @@ async def async_get_config_entry_diagnostics(
             "last_update_success": runtime.wifi_coordinator.last_update_success,
             "wifi_count": len(runtime.wifi_coordinator.data.broadcasts),
             "network_count": len(runtime.wifi_coordinator.data.networks),
+            "vpn_server_count": len(runtime.wifi_coordinator.data.vpn_servers),
         },
         "details_coordinator": {
             "last_update_success": runtime.details_coordinator.last_update_success,

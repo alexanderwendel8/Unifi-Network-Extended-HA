@@ -479,3 +479,21 @@ def async_setup_wifi_entities(
 
     _async_add_new_broadcasts()
     entry.async_on_unload(coordinator.async_add_listener(_async_add_new_broadcasts))
+
+
+class UnifiSiteConfigEntity(CoordinatorEntity[UnifiWifiCoordinator]):
+    """Entity based on the site configuration, belonging to the site device."""
+
+    _attr_has_entity_name = True
+
+    def __init__(
+        self,
+        coordinator: UnifiWifiCoordinator,
+        description: EntityDescription,
+        unique_id: str,
+    ) -> None:
+        """Initialize the entity."""
+        super().__init__(coordinator)
+        self.entity_description = description
+        self._attr_unique_id = unique_id
+        self._attr_device_info = site_device_info(coordinator.site)

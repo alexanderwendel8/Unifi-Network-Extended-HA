@@ -25,6 +25,7 @@ from custom_components.unifi_network_extended.api import (
     UnifiNetwork,
     UnifiNotFound,
     UnifiResponseError,
+    UnifiVpnServer,
     UnifiWifiBroadcast,
 )
 from custom_components.unifi_network_extended.const import (
@@ -36,7 +37,7 @@ from custom_components.unifi_network_extended.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 
-from .conftest import HOME_WIFI, IOT_WIFI, SITE
+from .conftest import HOME_WIFI, IOT_NETWORK, IOT_WIFI, SITE, WIREGUARD
 from .test_entities import _get_device, _setup
 
 BASE = "https://192.168.1.1:443/proxy/network/integration/v1/sites/s1"
@@ -52,8 +53,12 @@ WIFI_DETAILS = {
     "clientIsolationEnabled": True,
     "network": {"type": "SPECIFIC", "networkId": "n1"},
     "broadcastingFrequenciesGHz": [5, 2.4],
+    "bandSteeringEnabled": True,
+    "mloEnabled": False,
     "securityConfiguration": {
         "type": "WPA2_PERSONAL",
+        "fastRoamingEnabled": False,
+        "pmfMode": "REQUIRED",
         "passphrase": SECRET_PASSPHRASE,
         "presharedKeys": [{"network": {"type": "NATIVE"}, "passphrase": "other"}],
     },
@@ -112,12 +117,28 @@ async def test_api_reads_wifi(
         frequencies_ghz=(2.4, 5),
         network_id="n1",
         passphrase=SECRET_PASSPHRASE,
+        band_steering=True,
+        mlo=False,
+        fast_roaming=False,
+        pmf_mode="REQUIRED",
     )
     # Never shown when the object is logged; additional keys are not read.
     assert SECRET_PASSPHRASE not in repr(broadcast)
     assert "other" not in repr(broadcast)
     assert await client.async_get_networks("s1") == [
         UnifiNetwork(id="n1", name="IoT", vlan_id=20)
+    ]
+    aioclient_mock.get(
+        f"{BASE}/vpn/servers?offset=0&limit=200",
+        json=_page(
+            [
+                {"id": "v1", "name": "Home", "type": "WIREGUARD", "enabled": True},
+                {"id": "v2", "name": "No type", "enabled": True},
+            ]
+        ),
+    )
+    assert await client.async_get_vpn_servers("s1") == [
+        UnifiVpnServer(id="v1", name="Home", type="WIREGUARD", enabled=True)
     ]
 
 
@@ -154,6 +175,15 @@ async def test_wifi_entities(
     assert _state(hass, HOME_WIFI.id, "hidden", "binary_sensor") == STATE_OFF
     assert _state(hass, HOME_WIFI.id, "client_isolation", "binary_sensor") == STATE_OFF
 
+    assert _state(hass, HOME_WIFI.id, "type") == "standard"
+    assert _state(hass, HOME_WIFI.id, "pmf_mode") == "optional"
+    assert _state(hass, HOME_WIFI.id, "band_steering", "binary_sensor") == STATE_ON
+    assert _state(hass, HOME_WIFI.id, "mlo", "binary_sensor") == STATE_OFF
+    assert _state(hass, HOME_WIFI.id, "fast_roaming", "binary_sensor") == STATE_ON
+
+    assert _state(hass, IOT_WIFI.id, "type") == "iot_optimized"
+    # WPA2 without a PMF mode: disabled.
+    assert _state(hass, IOT_WIFI.id, "pmf_mode") == "disabled"
     assert _state(hass, IOT_WIFI.id, "security") == "wpa2_personal"
     assert _state(hass, IOT_WIFI.id, "network") == "IoT"
     assert _state(hass, IOT_WIFI.id, "enabled", "binary_sensor") == STATE_OFF
@@ -163,6 +193,11 @@ async def test_wifi_entities(
     # IoT-optimized WLANs do not report their bands.
     registry = er.async_get(hass)
     assert not registry.async_get_entity_id("sensor", DOMAIN, "wifi_wifi-iot_bands")
+    # Settings the WLAN does not report get no entity.
+    for key in ("band_steering", "mlo", "fast_roaming"):
+        assert not registry.async_get_entity_id(
+            "binary_sensor", DOMAIN, f"wifi_wifi-iot_{key}"
+        )
 
     device = _get_device(hass, config_entry, f"wifi_{HOME_WIFI.id}")
     site = _get_device(hass, config_entry, SITE.id)
@@ -173,7 +208,7 @@ async def test_wifi_entities(
     entities = er.async_entries_for_device(
         registry, device.id, include_disabled_entities=True
     )
-    assert len(entities) == 7
+    assert len(entities) == 12
     assert {entity.entity_category for entity in entities} == {
         EntityCategory.DIAGNOSTIC
     }
@@ -235,6 +270,8 @@ async def test_wifi_not_supported(
 
     assert config_entry.runtime_data.wifi_coordinator.last_update_success
     assert _get_device(hass, config_entry, f"wifi_{HOME_WIFI.id}") is None
+    registry = er.async_get(hass)
+    assert not registry.async_get_entity_id("sensor", DOMAIN, f"{SITE.id}_networks")
     assert not [
         record
         for record in caplog.records
@@ -294,3 +331,54 @@ async def test_wifi_password_sensor(
     assert HOME_WIFI.passphrase not in caplog.text
     diagnostics = await async_get_config_entry_diagnostics(hass, config_entry)
     assert HOME_WIFI.passphrase not in str(diagnostics)
+
+
+async def test_site_configuration_entities(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_api: dict[str, AsyncMock],
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The site device shows the number of networks and its VPN servers."""
+    await _setup(hass, config_entry)
+    registry = er.async_get(hass)
+    site = _get_device(hass, config_entry, SITE.id)
+
+    networks = registry.async_get_entity_id("sensor", DOMAIN, f"{SITE.id}_networks")
+    assert hass.states.get(networks).state == "1"
+    assert registry.async_get(networks).device_id == site.id
+    assert registry.async_get(networks).entity_category is EntityCategory.DIAGNOSTIC
+
+    vpn = hass.states.get("binary_sensor.default_vpn_server_home")
+    assert vpn.state == STATE_ON
+    assert vpn.attributes["vpn_type"] == "wireguard"
+    vpn_entry = registry.async_get("binary_sensor.default_vpn_server_home")
+    assert vpn_entry.unique_id == f"{SITE.id}_vpn_{WIREGUARD.id}"
+    assert vpn_entry.device_id == site.id
+
+    # Disabled, a second server added.
+    openvpn = UnifiVpnServer(id="vpn-ovpn", name="Office", type="OPENVPN", enabled=True)
+    mock_api["vpn_servers"].return_value = [replace(WIREGUARD, enabled=False), openvpn]
+    mock_api["networks"].return_value = [
+        IOT_NETWORK,
+        UnifiNetwork(id="net-guest", name="Guest", vlan_id=30),
+    ]
+    await _refresh(hass, freezer)
+    assert hass.states.get("binary_sensor.default_vpn_server_home").state == STATE_OFF
+    assert hass.states.get("binary_sensor.default_vpn_server_office").state == STATE_ON
+    assert hass.states.get(networks).state == "2"
+
+    # A failed update removes nothing.
+    mock_api["vpn_servers"].side_effect = UnifiApiError("HTTP 500")
+    await _refresh(hass, freezer)
+    assert (
+        hass.states.get("binary_sensor.default_vpn_server_home").state
+        == STATE_UNAVAILABLE
+    )
+
+    # Deleted in UniFi: the entity is removed.
+    mock_api["vpn_servers"].side_effect = None
+    mock_api["vpn_servers"].return_value = [openvpn]
+    await _refresh(hass, freezer)
+    assert registry.async_get("binary_sensor.default_vpn_server_home") is None
+    assert hass.states.get("binary_sensor.default_vpn_server_office").state == STATE_ON

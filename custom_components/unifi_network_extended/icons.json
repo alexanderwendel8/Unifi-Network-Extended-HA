@@ -126,6 +126,15 @@
       },
       "wifi_password": {
         "default": "mdi:key"
+      },
+      "wifi_type": {
+        "default": "mdi:wifi-settings"
+      },
+      "wifi_pmf_mode": {
+        "default": "mdi:shield-check"
+      },
+      "networks": {
+        "default": "mdi:lan"
       }
     },
     "binary_sensor": {
@@ -155,6 +164,18 @@
       },
       "wifi_client_isolation": {
         "default": "mdi:account-lock"
+      },
+      "wifi_band_steering": {
+        "default": "mdi:swap-horizontal"
+      },
+      "wifi_mlo": {
+        "default": "mdi:link-variant"
+      },
+      "wifi_fast_roaming": {
+        "default": "mdi:run-fast"
+      },
+      "vpn_server_enabled": {
+        "default": "mdi:vpn"
       }
     },
     "button": {

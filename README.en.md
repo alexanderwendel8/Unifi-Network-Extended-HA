@@ -139,6 +139,10 @@ Home Assistant asks for a new one automatically.
 - Connected clients in total, wired and wireless
 - VPN and guest clients (disabled by default)
 - Number of adopted devices
+- Number of networks (VLANs) (diagnostic, from UniFi Network 10)
+- One binary sensor “VPN server <name>” per VPN server (diagnostic): whether the server is
+  enabled, with the VPN type (WireGuard, OpenVPN, …) as an attribute. The API does not tell
+  whether someone is connected. Servers deleted in UniFi disappear automatically.
 - UniFi Network version (diagnostic): version of the UniFi Network application,
   also shown as the firmware version of the site device; checked hourly
   (`GET /v1/info`)
@@ -181,6 +185,10 @@ power draw is not provided.
 - Security (Open, WPA2, WPA2/WPA3, WPA3, each also as Enterprise)
 - Frequency bands (e.g. “2.4 / 5 / 6 GHz”; not reported for IoT-optimized WLANs)
 - Network: name of the assigned network, “Native” for the native network
+- Type (Standard or IoT optimized)
+- Band steering, multi-link operation (Wi-Fi 7) and fast roaming (binary sensors, only if
+  UniFi reports the setting for the WLAN)
+- Protected management frames (Required, Optional, Disabled; only for WPA2 and WPA2/WPA3)
 
 - Password (disabled by default; only for WLANs with a password, so not for open and
   enterprise WLANs)
