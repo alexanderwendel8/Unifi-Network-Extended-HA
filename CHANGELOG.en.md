@@ -7,6 +7,13 @@ next release that section becomes the version number.
 
 ## Unreleased
 
+## 0.5.0
+
+Switching firewall policies: one switch per user-defined policy. This is the first write access
+of the integration to the UniFi configuration. **So far the switches are only covered by
+automated tests, not verified on a real UniFi network;** try them on an uncritical policy first
+and check in UniFi that it is otherwise unchanged.
+
 ### Entities
 
 - New on the site: one switch **Firewall <name>** per user-defined firewall policy that enables
@@ -14,6 +21,10 @@ next release that section becomes the version number.
   integration to the UniFi configuration: the policy is read and written back unchanged except
   for “enabled”. Predefined policies get no switch. Requires UniFi Network 10.1 or newer with
   the zone-based firewall.
+
+### Documentation
+
+- README: firewall switches listed under “Not yet verified on the real network”.
 
 ### Development
 

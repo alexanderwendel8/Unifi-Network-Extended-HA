@@ -61,9 +61,10 @@ loading in the background (setup in about 1.5 s), stable values across reloads
 and restarts of Home Assistant, and installation and updates through the
 Marketplace, including pre-releases.
 
-**Not yet verified on the real network** (automated tests only): the *Restart*
-and *PoE power cycle* buttons, reconfiguration and reauthentication, multiple
-sites and self-hosted UniFi Network servers.
+**Not yet verified on the real network** (automated tests only): the switches
+for firewall policies (new in 0.5.0), the *Restart* and *PoE power cycle*
+buttons, reconfiguration and reauthentication, multiple sites and self-hosted
+UniFi Network servers.
 
 Further feedback on devices is welcome as an
 [issue](https://github.com/alexanderwendel8/Unifi-Network-Extended-HA/issues).

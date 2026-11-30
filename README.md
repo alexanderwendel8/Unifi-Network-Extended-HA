@@ -63,9 +63,10 @@ und wiederkommen, Optionen ändern, Start im Hintergrund (Einrichtung in rund
 1,5 s), stabile Werte über Reloads und Neustarts von Home Assistant sowie
 Installation und Updates über den Marketplace, auch mit Vorabversionen.
 
-**Noch nicht am echten Netz geprüft** (nur mit automatischen Tests): die Knöpfe
-*Neu starten* und *PoE neu starten*, Neu konfigurieren und erneute Anmeldung,
-mehrere Standorte und selbst gehostete UniFi-Network-Server.
+**Noch nicht am echten Netz geprüft** (nur mit automatischen Tests): die Schalter
+für Firewall-Richtlinien (neu in 0.5.0), die Knöpfe *Neu starten* und
+*PoE neu starten*, Neu konfigurieren und erneute Anmeldung, mehrere Standorte und
+selbst gehostete UniFi-Network-Server.
 
 Weitere Rückmeldungen zu Geräten gern als
 [Issue](https://github.com/alexanderwendel8/Unifi-Network-Extended-HA/issues).

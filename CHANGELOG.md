@@ -7,6 +7,13 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ## Unreleased
 
+## 0.5.0
+
+Firewall-Richtlinien schalten: je selbst angelegter Richtlinie ein Schalter. Das ist der erste
+Schreibzugriff der Integration auf die UniFi-Konfiguration. **Die Schalter sind bisher nur mit
+automatischen Tests geprüft, nicht an einem echten UniFi-Netz;** zuerst an einer unkritischen
+Richtlinie ausprobieren und in UniFi kontrollieren, dass sie sonst unverändert ist.
+
 ### Entitäten
 
 - Neu am Standort: je selbst angelegter Firewall-Richtlinie ein Schalter **Firewall <Name>**,
@@ -14,6 +21,10 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
   Schreibzugriff der Integration auf die UniFi-Konfiguration: Die Richtlinie wird gelesen und
   bis auf „aktiviert“ unverändert zurückgeschrieben. Vordefinierte Richtlinien bekommen keinen
   Schalter. Benötigt UniFi Network 10.1 oder neuer mit zonenbasierter Firewall.
+
+### Dokumentation
+
+- README: Firewall-Schalter unter „Noch nicht am echten Netz geprüft“ genannt.
 
 ### Entwicklung
 
