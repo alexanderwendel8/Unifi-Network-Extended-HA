@@ -50,6 +50,11 @@ async def async_get_config_entry_diagnostics(
             "wifi_count": len(runtime.wifi_coordinator.data.broadcasts),
             "network_count": len(runtime.wifi_coordinator.data.networks),
             "vpn_server_count": len(runtime.wifi_coordinator.data.vpn_servers),
+            "firewall_policy_count": (
+                None
+                if (policies := runtime.wifi_coordinator.data.firewall_policies) is None
+                else len(policies)
+            ),
         },
         "details_coordinator": {
             "last_update_success": runtime.details_coordinator.last_update_success,

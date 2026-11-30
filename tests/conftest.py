@@ -1,6 +1,7 @@
 """Fixtures for UniFi Network Extended tests."""
 
 from collections.abc import Generator
+from dataclasses import replace
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock, patch
 
@@ -14,6 +15,7 @@ from custom_components.unifi_network_extended.api import (
     UnifiDevice,
     UnifiDeviceDetails,
     UnifiDeviceStatistics,
+    UnifiFirewallPolicy,
     UnifiNetwork,
     UnifiPort,
     UnifiPortPoe,
@@ -197,6 +199,20 @@ def config_entry(hass: HomeAssistant) -> MockConfigEntry:
 
 
 IOT_NETWORK = UnifiNetwork(id="net-iot", name="IoT", vlan_id=20)
+BLOCK_IOT = UnifiFirewallPolicy(
+    id="fw-block-iot",
+    name="Block IoT",
+    enabled=True,
+    action="BLOCK",
+    origin="USER_DEFINED",
+)
+ALLOW_RETURN = UnifiFirewallPolicy(
+    id="fw-system",
+    name="Allow Return Traffic",
+    enabled=True,
+    action="ALLOW",
+    origin="SYSTEM_DEFINED",
+)
 WIREGUARD = UnifiVpnServer(id="vpn-wg", name="Home", type="WIREGUARD", enabled=True)
 
 HOME_WIFI = UnifiWifiBroadcast(
@@ -261,6 +277,16 @@ def mock_api() -> Generator[dict[str, AsyncMock]]:
         patch(f"{API}.async_get_wifi_broadcast", side_effect=_wifi_broadcast) as wifi,
         patch(f"{API}.async_get_networks", return_value=[IOT_NETWORK]) as networks,
         patch(f"{API}.async_get_vpn_servers", return_value=[WIREGUARD]) as vpn_servers,
+        patch(
+            f"{API}.async_get_firewall_policies",
+            return_value=[BLOCK_IOT, ALLOW_RETURN],
+        ) as firewall_policies,
+        patch(
+            f"{API}.async_set_firewall_policy_enabled",
+            side_effect=lambda site_id, policy_id, enabled: replace(
+                BLOCK_IOT, enabled=enabled
+            ),
+        ) as set_firewall_policy,
     ):
         yield {
             "application_version": application_version,
@@ -275,4 +301,6 @@ def mock_api() -> Generator[dict[str, AsyncMock]]:
             "wifi": wifi,
             "networks": networks,
             "vpn_servers": vpn_servers,
+            "firewall_policies": firewall_policies,
+            "set_firewall_policy": set_firewall_policy,
         }

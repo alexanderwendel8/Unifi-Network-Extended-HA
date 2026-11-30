@@ -692,6 +692,10 @@ async def test_invalid_api_data_only_affects_the_invalid_entries(
     aioclient_mock.get(
         f"{API_BASE}/vpn/servers?offset=0&limit=200", json=_api_page([{"id": "v1"}])
     )
+    aioclient_mock.get(
+        f"{API_BASE}/firewall/policies?offset=0&limit=200",
+        json=_api_page([{"id": "f1", "name": "No action"}]),
+    )
 
     await _setup(hass, config_entry)
 
@@ -726,5 +730,8 @@ async def test_invalid_api_data_only_affects_the_invalid_entries(
     assert any("field 'hideName' is missing" in w for w in warnings)
     assert any("network skipped: field 'name' is missing" in w for w in warnings)
     assert any("vpn server skipped: field 'name' is missing" in w for w in warnings)
+    assert any(
+        "firewall policy skipped: field 'action' is missing" in w for w in warnings
+    )
     for text in (SECRET_CLIENT_NAME, SECRET_MAC, "192.168.1.1", "secret-key"):
         assert text not in caplog.text

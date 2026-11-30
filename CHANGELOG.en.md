@@ -7,6 +7,14 @@ next release that section becomes the version number.
 
 ## Unreleased
 
+### Entities
+
+- New on the site: one switch **Firewall <name>** per user-defined firewall policy that enables
+  or disables the policy (action as an attribute). This is the first write access of the
+  integration to the UniFi configuration: the policy is read and written back unchanged except
+  for “enabled”. Predefined policies get no switch. Requires UniFi Network 10.1 or newer with
+  the zone-based firewall.
+
 ## 0.4.0
 
 WLANs in Home Assistant: every WLAN as a separate device with its settings, optionally with
