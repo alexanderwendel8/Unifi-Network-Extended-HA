@@ -15,6 +15,11 @@ next release that section becomes the version number.
   for “enabled”. Predefined policies get no switch. Requires UniFi Network 10.1 or newer with
   the zone-based firewall.
 
+### Development
+
+- GitHub Action `softprops/action-gh-release` updated to v3.0.5 (#48), in `release.yml` and
+  `prerelease.yml`.
+
 ## 0.4.0
 
 WLANs in Home Assistant: every WLAN as a separate device with its settings, optionally with
