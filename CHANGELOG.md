@@ -15,6 +15,11 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
   bis auf „aktiviert“ unverändert zurückgeschrieben. Vordefinierte Richtlinien bekommen keinen
   Schalter. Benötigt UniFi Network 10.1 oder neuer mit zonenbasierter Firewall.
 
+### Entwicklung
+
+- GitHub Action `softprops/action-gh-release` auf v3.0.5 aktualisiert (#48), in `release.yml`
+  und `prerelease.yml`.
+
 ## 0.4.0
 
 WLANs in Home Assistant: jedes WLAN als eigenes Gerät mit seinen Einstellungen, optional mit
