@@ -20,6 +20,7 @@ Spezifikation liegt unter
   PoE-Status und Knopf *PoE neu starten*
 - **Jedes Funkband** der Access Points mit Kanal, Kanalbreite, WLAN-Standard und
   TX-Wiederholungen
+- **Firewall-Richtlinien** als Schalter zum Ein- und Ausschalten
 - **Jedes WLAN** mit Sicherheit, Frequenzbändern, Netzwerk und den Einstellungen
   Aktiviert, Versteckt und Client-Isolation
 - **Clients** als Anzahl pro Standort und Gerät sowie optional als Device-Tracker
@@ -150,6 +151,17 @@ Home Assistant automatisch einen neuen an.
 - Je VPN-Server ein Binärsensor „VPN-Server <Name>“ (Diagnose): ob der Server aktiviert ist,
   mit dem VPN-Typ (WireGuard, OpenVPN, …) als Attribut. Ob gerade jemand verbunden ist,
   liefert die API nicht. In UniFi gelöschte Server verschwinden automatisch.
+- Je selbst angelegter Firewall-Richtlinie ein Schalter „Firewall <Name>“ (Konfiguration):
+  schaltet die Richtlinie ein oder aus, mit der Aktion (allow, block, reject) als Attribut.
+  Vordefinierte Richtlinien von UniFi bekommen keinen Schalter.
+
+**Hinweis zu den Firewall-Schaltern:** Sie sind der einzige Schreibzugriff der Integration auf
+die UniFi-Konfiguration. Die API kann „aktiviert“ nicht einzeln setzen: Die Integration liest
+die Richtlinie und schreibt sie unverändert zurück, nur mit geändertem „aktiviert“. Wer in
+Home Assistant schalten darf, kann damit Regeln der Firewall außer Kraft setzen. Änderungen,
+die in UniFi gemacht werden, erscheinen nach bis zu 5 Minuten. Benötigt UniFi Network 10.1
+oder neuer mit zonenbasierter Firewall; sonst entstehen keine Schalter. Port-Weiterleitungen
+bietet die offizielle API nicht an.
 - UniFi-Network-Version (Diagnose): Version der UniFi-Network-Anwendung, zugleich
   als Firmware-Version des Standort-Geräts angezeigt; wird stündlich geprüft
   (`GET /v1/info`)

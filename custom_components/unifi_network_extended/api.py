@@ -365,6 +365,44 @@ class UnifiWifiBroadcast:
         )
 
 
+# Fields of a "Firewall policy" that are read-only: everything else is identical
+# in "Create or update firewall policy" and is sent back unchanged.
+_FIREWALL_POLICY_READ_ONLY = ("id", "index", "metadata")
+
+
+@dataclass(frozen=True, slots=True)
+class UnifiFirewallPolicy:
+    """A firewall policy ("Firewall policy")."""
+
+    id: str
+    name: str
+    enabled: bool
+    action: str  # ALLOW, BLOCK or REJECT
+    # USER_DEFINED, SYSTEM_DEFINED or DERIVED; only user-defined policies are
+    # changed by the integration.
+    origin: str
+
+    @property
+    def user_defined(self) -> bool:
+        """Return True for a policy created by the user."""
+        return self.origin == "USER_DEFINED"
+
+    @classmethod
+    def from_api(
+        cls, data: Mapping[str, Any], on_invalid: InvalidEntryCallback | None = None
+    ) -> UnifiFirewallPolicy:
+        """Create from a "Firewall policy" object."""
+        action = _object(_required(data, "action", Mapping), "action")
+        metadata = _object(_required(data, "metadata", Mapping), "metadata")
+        return cls(
+            id=_required(data, "id", str),
+            name=_required(data, "name", str),
+            enabled=_required(data, "enabled", bool),
+            action=_required(action, "type", str),
+            origin=_required(metadata, "origin", str),
+        )
+
+
 @dataclass(frozen=True, slots=True)
 class UnifiVpnServer:
     """A VPN server (``GET /v1/sites/{siteId}/vpn/servers``, "VPN server overview")."""
@@ -695,6 +733,48 @@ class UnifiApiClient:
             "/v1/sites/{siteId}/networks",
             UnifiNetwork.from_api,
             "network",
+        )
+
+    async def async_get_firewall_policies(
+        self, site_id: str
+    ) -> list[UnifiFirewallPolicy]:
+        """Return all firewall policies.
+
+        ``GET /v1/sites/{siteId}/firewall/policies``
+        """
+        return await self._async_get_list(
+            f"/v1/sites/{site_id}/firewall/policies",
+            "/v1/sites/{siteId}/firewall/policies",
+            UnifiFirewallPolicy.from_api,
+            "firewall policy",
+        )
+
+    async def async_set_firewall_policy_enabled(
+        self, site_id: str, policy_id: str, enabled: bool
+    ) -> UnifiFirewallPolicy:
+        """Enable or disable a firewall policy and return its new state.
+
+        The API has no call for ``enabled`` alone (PATCH only accepts the logging
+        flags). The current policy is read with
+        ``GET /v1/sites/{siteId}/firewall/policies/{firewallPolicyId}`` and sent
+        back with ``PUT`` on the same path as "Create or update firewall policy":
+        all fields unchanged except ``enabled``, without the read-only fields.
+        """
+        endpoint = "/v1/sites/{siteId}/firewall/policies/{firewallPolicyId}"
+        path = f"/v1/sites/{site_id}/firewall/policies/{policy_id}"
+        current = await self._request("GET", path)
+        # Validates the response before anything is written.
+        self._parse_object(endpoint, current, UnifiFirewallPolicy.from_api)
+        body = {
+            key: value
+            for key, value in current.items()
+            if key not in _FIREWALL_POLICY_READ_ONLY
+        }
+        body["enabled"] = enabled
+        return self._parse_object(
+            endpoint,
+            await self._request("PUT", path, json=body),
+            UnifiFirewallPolicy.from_api,
         )
 
     async def async_get_vpn_servers(self, site_id: str) -> list[UnifiVpnServer]:

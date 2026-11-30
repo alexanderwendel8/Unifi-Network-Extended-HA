@@ -6,12 +6,12 @@ The official UniFi Network API has no push mechanism, so data is polled.
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -19,10 +19,12 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import (
     UnifiApiClient,
     UnifiApiError,
+    UnifiCannotConnect,
     UnifiClient,
     UnifiDevice,
     UnifiDeviceDetails,
     UnifiDeviceStatistics,
+    UnifiFirewallPolicy,
     UnifiInvalidAuth,
     UnifiNetwork,
     UnifiNotFound,
@@ -169,6 +171,9 @@ class UnifiWifiData:
     broadcasts: dict[str, UnifiWifiBroadcast]
     networks: dict[str, UnifiNetwork]
     vpn_servers: dict[str, UnifiVpnServer] = field(default_factory=dict)
+    # None if the controller does not offer firewall policies (UniFi Network
+    # before 10.1, or without the zone-based firewall).
+    firewall_policies: dict[str, UnifiFirewallPolicy] | None = None
 
 
 class UnifiWifiCoordinator(DataUpdateCoordinator[UnifiWifiData]):
@@ -211,10 +216,16 @@ class UnifiWifiCoordinator(DataUpdateCoordinator[UnifiWifiData]):
         broadcasts: list[UnifiWifiBroadcast] = []
         try:
             try:
-                broadcast_ids, networks, vpn_servers = await asyncio.gather(
+                (
+                    broadcast_ids,
+                    networks,
+                    vpn_servers,
+                    firewall_policies,
+                ) = await asyncio.gather(
                     self.client.async_get_wifi_broadcast_ids(self.site.id),
                     self.client.async_get_networks(self.site.id),
                     self.client.async_get_vpn_servers(self.site.id),
+                    self._async_get_firewall_policies(),
                 )
             except UnifiNotFound:
                 # UniFi Network versions before 10 lack these endpoints: no WLAN
@@ -242,7 +253,34 @@ class UnifiWifiCoordinator(DataUpdateCoordinator[UnifiWifiData]):
             broadcasts={broadcast.id: broadcast for broadcast in broadcasts},
             networks={network.id: network for network in networks},
             vpn_servers={server.id: server for server in vpn_servers},
+            firewall_policies=firewall_policies,
         )
+
+    async def _async_get_firewall_policies(
+        self,
+    ) -> dict[str, UnifiFirewallPolicy] | None:
+        """Fetch the firewall policies, None if the controller has none to offer.
+
+        The endpoint is newer than the others (UniFi Network 10.1) and needs the
+        zone-based firewall. Its failure must not affect WLANs and VPN servers.
+        """
+        try:
+            policies = await self.client.async_get_firewall_policies(self.site.id)
+        except UnifiInvalidAuth:
+            raise
+        except UnifiCannotConnect:
+            raise
+        except UnifiApiError as err:
+            _LOGGER.debug("Firewall policies are not available: %s", err)
+            return None
+        return {policy.id: policy for policy in policies}
+
+    @callback
+    def async_set_firewall_policy(self, policy: UnifiFirewallPolicy) -> None:
+        """Store the new state of a policy after it was changed."""
+        policies = dict(self.data.firewall_policies or {})
+        policies[policy.id] = policy
+        self.async_set_updated_data(replace(self.data, firewall_policies=policies))
 
     def _async_remove_stale_devices(self, current_ids: set[str]) -> None:
         """Remove the devices of WLANs that were deleted in UniFi."""

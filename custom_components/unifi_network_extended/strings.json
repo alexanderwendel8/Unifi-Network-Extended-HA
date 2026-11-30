@@ -288,6 +288,11 @@
       "wifi_qr_code": {
         "name": "QR code"
       }
+    },
+    "switch": {
+      "firewall_policy": {
+        "name": "Firewall {name}"
+      }
     }
   },
   "exceptions": {
@@ -299,6 +304,9 @@
     },
     "power_cycle_failed": {
       "message": "Power cycling port {port} of {device} failed: {error}"
+    },
+    "firewall_policy_failed": {
+      "message": "Changing firewall policy {policy} failed: {error}"
     }
   }
 }

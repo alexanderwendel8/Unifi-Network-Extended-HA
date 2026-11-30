@@ -288,6 +288,11 @@
       "wifi_qr_code": {
         "name": "QR-Code"
       }
+    },
+    "switch": {
+      "firewall_policy": {
+        "name": "Firewall {name}"
+      }
     }
   },
   "exceptions": {
@@ -299,6 +304,9 @@
     },
     "power_cycle_failed": {
       "message": "PoE-Neustart von Port {port} an {device} fehlgeschlagen: {error}"
+    },
+    "firewall_policy_failed": {
+      "message": "Ändern der Firewall-Richtlinie {policy} fehlgeschlagen: {error}"
     }
   }
 }

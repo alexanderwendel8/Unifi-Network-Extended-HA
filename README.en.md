@@ -19,6 +19,7 @@ password, and without unofficial endpoints. The specification in use is at
   a *PoE power cycle* button
 - **Every radio band** of the access points with channel, channel width, Wi-Fi
   standard and TX retries
+- **Firewall policies** as switches to enable and disable them
 - **Every Wi-Fi network** with security, frequency bands, network and the settings
   enabled, hidden and client isolation
 - **Clients** as a count per site and per device, and optionally as device
@@ -145,6 +146,16 @@ Home Assistant asks for a new one automatically.
 - One binary sensor “VPN server <name>” per VPN server (diagnostic): whether the server is
   enabled, with the VPN type (WireGuard, OpenVPN, …) as an attribute. The API does not tell
   whether someone is connected. Servers deleted in UniFi disappear automatically.
+- One switch “Firewall <name>” per user-defined firewall policy (configuration): enables or
+  disables the policy, with the action (allow, block, reject) as an attribute. Policies
+  predefined by UniFi get no switch.
+
+**Note on the firewall switches:** They are the only write access of the integration to the
+UniFi configuration. The API cannot set “enabled” on its own: the integration reads the policy
+and writes it back unchanged, only with a different “enabled”. Whoever may use switches in
+Home Assistant can thereby override firewall rules. Changes made in UniFi show up after up to
+5 minutes. Requires UniFi Network 10.1 or newer with the zone-based firewall; otherwise no
+switches are created. The official API does not offer port forwarding.
 - UniFi Network version (diagnostic): version of the UniFi Network application,
   also shown as the firmware version of the site device; checked hourly
   (`GET /v1/info`)

@@ -7,6 +7,14 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ## Unreleased
 
+### Entitäten
+
+- Neu am Standort: je selbst angelegter Firewall-Richtlinie ein Schalter **Firewall <Name>**,
+  der die Richtlinie ein- oder ausschaltet (Aktion als Attribut). Das ist der erste
+  Schreibzugriff der Integration auf die UniFi-Konfiguration: Die Richtlinie wird gelesen und
+  bis auf „aktiviert“ unverändert zurückgeschrieben. Vordefinierte Richtlinien bekommen keinen
+  Schalter. Benötigt UniFi Network 10.1 oder neuer mit zonenbasierter Firewall.
+
 ## 0.4.0
 
 WLANs in Home Assistant: jedes WLAN als eigenes Gerät mit seinen Einstellungen, optional mit

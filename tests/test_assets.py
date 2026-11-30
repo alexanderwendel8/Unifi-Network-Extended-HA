@@ -150,3 +150,14 @@ def test_image_entities_have_icons_and_names() -> None:
     for language in ("strings.json", "translations/de.json", "translations/en.json"):
         strings = json.loads((COMPONENT / language).read_text())["entity"]["image"]
         assert strings["wifi_qr_code"]["name"]
+
+
+def test_switch_entities_have_icons_and_names() -> None:
+    """The firewall policy switch has an icon and a name with the policy name."""
+    icons = json.loads((COMPONENT / "icons.json").read_text())["entity"]["switch"]
+    assert icons["firewall_policy"]["default"].startswith("mdi:")
+    for language in ("strings.json", "translations/de.json", "translations/en.json"):
+        strings = json.loads((COMPONENT / language).read_text())
+        name = strings["entity"]["switch"]["firewall_policy"]["name"]
+        assert name.startswith("Firewall ") and "{name}" in name
+        assert "{policy}" in strings["exceptions"]["firewall_policy_failed"]["message"]
