@@ -7,6 +7,13 @@ next release that section becomes the version number.
 
 ## Unreleased
 
+## 0.4.0
+
+WLANs in Home Assistant: every WLAN as a separate device with its settings, optionally with
+password and a QR code to connect. Also the TX power mode per radio band, networks and VPN
+servers on the site, and UniFi Network API 11.0.97. Tested on a real UniFi network with the
+pre-releases 0.4.0b1 to b5 (UniFi Network 11.0.104).
+
 ### Entities
 
 - New per WLAN: image **QR code** to connect with the smartphone camera, disabled by default
@@ -51,6 +58,8 @@ next release that section becomes the version number.
 
 ### Documentation
 
+- README: tested version updated to 0.4.0; “Verified on the real network” extended by WLANs,
+  QR code, pre-releases and offline devices.
 - README and changelog are now also available in English (`README.en.md`, `CHANGELOG.en.md`).
   Both language versions are maintained together; a test checks that headings and changelog
   entries match.
