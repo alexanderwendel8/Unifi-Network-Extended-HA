@@ -223,8 +223,6 @@ def _async_update_device_registry(
     Only ``name`` is updated, a name set by the user (``name_by_user``) is kept.
     Devices without registry entry (no entities yet) are skipped.
     """
-    if coordinator.data is None:
-        return
     registry = dr.async_get(hass)
     for device in coordinator.data.devices.values():
         device_entry = _async_get_registry_device(

@@ -64,10 +64,6 @@ class ClientHistory:
             await self._store.async_save(self._data())
             self._dirty = False
 
-    def __contains__(self, mac: str) -> bool:
-        """Return True if a time is known for the client."""
-        return mac in self._last_seen
-
     @callback
     def async_mark_seen(self, macs: Iterable[str], now: datetime) -> None:
         """Set the last connection time of the given clients to now."""
