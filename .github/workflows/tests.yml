@@ -78,7 +78,7 @@ jobs:
       # Coverage settings are in pyproject.toml ([tool.coverage.*]). The job
       # fails if the coverage drops below the minimum.
       - name: pytest with coverage
-        run: pytest -p no:cacheprovider --cov --cov-report=term-missing --cov-fail-under=97
+        run: pytest -p no:cacheprovider --cov --cov-report=term-missing --cov-fail-under=99
       - name: Coverage summary
         if: ${{ !cancelled() && hashFiles('.coverage') != '' }}
         run: |

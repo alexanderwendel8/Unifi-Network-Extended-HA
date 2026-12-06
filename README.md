@@ -370,8 +370,8 @@ pytest --cov --cov-report=term-missing
 
 `Missing` nennt die nicht ausgeführten Zeilen und Zweige. Mit `--cov-report=html` entsteht
 zusätzlich ein Bericht in `htmlcov/`. Die CI zeigt die Abdeckung im Log und in der
-Zusammenfassung des Actions-Laufs und schlägt fehl, wenn sie unter 97 % fällt
-(`--cov-fail-under=97` in `.github/workflows/tests.yml`).
+Zusammenfassung des Actions-Laufs und schlägt fehl, wenn sie unter 99 % fällt
+(`--cov-fail-under=99` in `.github/workflows/tests.yml`).
 
 ## Releases
 

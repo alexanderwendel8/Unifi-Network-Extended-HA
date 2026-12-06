@@ -437,6 +437,19 @@ async def test_wifi_qr_code_image(
     assert entity.content_type == "image/png"
     first = await entity.async_image()
     assert first.startswith(b"\x89PNG")
+    # Created once and kept until the content changes.
+    assert await entity.async_image() is first
+
+    # Another WLAN changes: this QR code stays the same.
+    async def other_changed(site_id: str, broadcast_id: str) -> UnifiWifiBroadcast:
+        if broadcast_id == IOT_WIFI.id:
+            return replace(IOT_WIFI, enabled=True)
+        return HOME_WIFI
+
+    mock_api["wifi"].side_effect = other_changed
+    await _refresh(hass, freezer)
+    assert hass.states.get(entity_id).state == first_state
+    assert await entity.async_image() is first
 
     # An unchanged WLAN keeps the image, a new password creates a new one.
     await _refresh(hass, freezer)

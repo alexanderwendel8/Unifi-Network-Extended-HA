@@ -7,6 +7,14 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ## Unreleased
 
+### Entwicklung
+
+- Testabdeckung von 97,4 % auf über 99 % erhöht: neue Tests für selten durchlaufene Pfade
+  (fehlende Daten zwischen zwei Abrufen, ungültige gespeicherte Zeiten, Daten für bereits
+  entfernte Geräte, Verbindungsfehler beim Abruf der Firewall-Richtlinien). Zwei nicht
+  erreichbare Prüfungen und eine ungenutzte Methode entfernt. Die CI schlägt jetzt unter 99 %
+  fehl statt unter 97 %.
+
 ## 0.5.0
 
 Firewall-Richtlinien schalten: je selbst angelegter Richtlinie ein Schalter. Das ist der erste

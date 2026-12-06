@@ -7,6 +7,13 @@ next release that section becomes the version number.
 
 ## Unreleased
 
+### Development
+
+- Test coverage raised from 97.4 % to above 99 %: new tests for rarely taken paths (data
+  missing between two updates, invalid stored times, data for devices that were already
+  removed, connection errors while fetching firewall policies). Two unreachable checks and
+  an unused method removed. The CI now fails below 99 % instead of 97 %.
+
 ## 0.5.0
 
 Switching firewall policies: one switch per user-defined policy. This is the first write access

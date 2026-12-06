@@ -154,9 +154,8 @@ def _async_remove_tracker(
 ) -> None:
     """Remove a tracker and the device only it created."""
     entity_registry = er.async_get(hass)
-    if (reg_entry := entity_registry.async_get(entity_id)) is None:
-        return
-    device_id = reg_entry.device_id
+    # Both callers pass an entity ID they just read from the registry.
+    device_id = entity_registry.async_get(entity_id).device_id
     entity_registry.async_remove(entity_id)
     if device_id is not None:
         _async_release_device(hass, entry, device_id)

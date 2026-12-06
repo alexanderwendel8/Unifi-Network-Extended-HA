@@ -361,7 +361,7 @@ pytest --cov --cov-report=term-missing
 
 `Missing` lists the lines and branches that were not executed. `--cov-report=html` additionally
 creates a report in `htmlcov/`. The CI shows the coverage in the log and in the summary of the
-Actions run and fails if it drops below 97 % (`--cov-fail-under=97` in
+Actions run and fails if it drops below 99 % (`--cov-fail-under=99` in
 `.github/workflows/tests.yml`).
 
 ## Releases
