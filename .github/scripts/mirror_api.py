@@ -11,7 +11,8 @@ Source is the official documentation at https://developer.ui.com:
    ``fullSpec`` object the site embeds for its own rendering).
 3. The document is stored unchanged in content as
    ``docs/api/network/<version>/openapi.json`` and ``docs/api/README.md``
-   is regenerated.
+   is regenerated. The version of the address counts; a document that states
+   another version about itself is stored as well and marked in the overview.
 
 Mirrored versions are never changed or deleted: a version that is already in
 the repository is skipped, also when the source no longer lists it. The file
@@ -125,12 +126,13 @@ def fetch_spec(version: str, pages: list[str], get: Fetch) -> dict[str, Any]:
     if spec is None:
         raise MirrorError(f"{version}: keine OpenAPI-Spezifikation gefunden")
 
-    declared = str(spec.get("info", {}).get("version", ""))
-    if declared != version.removeprefix("v"):
-        raise MirrorError(
-            f"{version}: Spezifikation nennt Version {declared!r}, nicht gespeichert"
-        )
     return spec
+
+
+def declared_version(spec: dict[str, Any]) -> str:
+    """Return the version an OpenAPI document states about itself."""
+    info = spec.get("info")
+    return str(info.get("version", "")) if isinstance(info, dict) else ""
 
 
 def mirrored_versions(root: Path) -> list[str]:
@@ -175,21 +177,29 @@ def build_index(root: Path) -> str:
             for method in item
             if method in HTTP_METHODS
         )
+        shown = version.removeprefix("v")
+        if (declared := declared_version(spec)) != shown:
+            shown += f" (Datei nennt {declared})"
         lines.append(
-            f"| {version.removeprefix('v')} | {len(paths)} | {operations} "
+            f"| {shown} | {len(paths)} | {operations} "
             f"| [`{APP}/{version}/openapi.json`]({APP}/{version}/openapi.json) |"
         )
     return "\n".join(lines) + "\n"
 
 
 def mirror(
-    root: Path, get: Fetch, dry_run: bool = False
+    root: Path, get: Fetch, dry_run: bool = False, notes: list[str] | None = None
 ) -> tuple[list[str], list[str]]:
-    """Mirror all new versions; return (added versions, errors)."""
+    """Mirror all new versions; return (added versions, errors).
+
+    ``notes`` receives remarks that are no errors, e.g. a document stating
+    another version than the one it is published under.
+    """
     available = discover(get)
     existing = set(mirrored_versions(root))
     added: list[str] = []
     errors: list[str] = []
+    notes = [] if notes is None else notes
 
     for version in sorted(available, key=version_key):
         if version in existing:
@@ -200,6 +210,11 @@ def mirror(
             errors.append(str(err))
             continue
         added.append(version)
+        # The source publishes some documents under another version than they
+        # state themselves. The address is what identifies a version; the
+        # difference is reported and shown in the overview.
+        if (declared := declared_version(spec)) != version.removeprefix("v"):
+            notes.append(f"{version}: Spezifikation nennt sich selbst {declared!r}")
         if dry_run:
             continue
         target = root / MIRROR_DIR / version / "openapi.json"
@@ -222,7 +237,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        added, errors = mirror(ROOT, http_get, args.dry_run)
+        notes: list[str] = []
+        added, errors = mirror(ROOT, http_get, args.dry_run, notes)
     except (MirrorError, OSError) as err:
         print(f"FEHLER {err}", file=sys.stderr)
         return 1
@@ -230,6 +246,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"neu: {APP} {version}")
     if not added:
         print("keine neue Version")
+    for note in notes:
+        print(f"HINWEIS {note}")
     for error in errors:
         print(f"FEHLER {error}", file=sys.stderr)
     return 1 if errors else 0

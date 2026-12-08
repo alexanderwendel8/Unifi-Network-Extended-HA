@@ -7,8 +7,17 @@ next release that section becomes the version number.
 
 ## Unreleased
 
+### Changed
+
+- Development now targets UniFi Network API **11.1.61** instead of 11.0.97 (#53). The endpoints
+  used by the integration are unchanged; new in the API are endpoints for hotspot guests, which
+  the integration does not use yet.
+
 ### Development
 
+- API mirror: a specification that states another version about itself than the address
+  Ubiquiti publishes it under (e.g. 9.0.120 calls itself 9.0.99) is now stored under the version
+  of the address and marked in the overview, instead of failing the weekly run.
 - Test coverage raised from 97.4 % to above 99 %: new tests for rarely taken paths (data
   missing between two updates, invalid stored times, data for devices that were already
   removed, connection errors while fetching firewall policies). Two unreachable checks and
