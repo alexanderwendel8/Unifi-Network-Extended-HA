@@ -13,6 +13,13 @@ next release that section becomes the version number.
   used by the integration are unchanged; new in the API are endpoints for hotspot guests, which
   the integration does not use yet.
 
+### Documentation
+
+- README: tested environment updated (#52): Home Assistant 2026.12.0, UniFi Network Extended
+  0.5.0, UniFi Network application 11.1.61, and new firmware of UCG Max (6.0.19) and USW Pro
+  Max 16 PoE (7.6.11). The firewall switches are created and show the state; they have not yet
+  been switched on the real network.
+
 ### Development
 
 - API mirror: a specification that states another version about itself than the address
