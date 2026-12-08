@@ -9,7 +9,7 @@ Custom integration for Home Assistant that connects a UniFi Network application
 **official UniFi Network API** – with an API key instead of a username and
 password, and without unofficial endpoints. The specification in use is at
 [`docs/unifi-network-api.openapi.json`](docs/unifi-network-api.openapi.json)
-(UniFi Network API 11.0.97).
+(UniFi Network API 11.1.61).
 
 **What the integration offers:**
 - **Gateways, switches and access points** as devices with state, CPU and
@@ -38,7 +38,7 @@ Tested on a real UniFi network with the following environment and devices:
 |---|---|
 | Home Assistant | 2026.11.2 (Home Assistant OS 18.4) |
 | UniFi Network Extended | 0.4.0 |
-| UniFi Network API (specification) | 11.0.97 |
+| UniFi Network API (specification) | 11.1.61 |
 | UniFi Network application (sensor *UniFi Network version*) | 11.0.104 |
 
 | Device | Type | Firmware |
