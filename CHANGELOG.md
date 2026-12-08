@@ -7,8 +7,25 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ## Unreleased
 
+### Geändert
+
+- Entwickelt wird jetzt gegen die UniFi Network API **11.1.61** statt 11.0.97 (#53). Die von der
+  Integration genutzten Endpunkte sind unverändert; neu in der API sind Endpunkte für
+  Hotspot-Gäste, die die Integration noch nicht nutzt.
+
+### Dokumentation
+
+- README: Getestete Umgebung aktualisiert (#52): Home Assistant 2026.12.0, UniFi Network
+  Extended 0.5.0, UniFi-Network-Anwendung 11.1.61 sowie neue Firmware von UCG Max (6.0.19) und
+  USW Pro Max 16 PoE (7.6.11). Die Firewall-Schalter sind angelegt und zeigen den Zustand,
+  geschaltet wurden sie am echten Netz noch nicht.
+
 ### Entwicklung
 
+- API-Spiegel: Eine Spezifikation, die sich selbst eine andere Version nennt als die Adresse,
+  unter der Ubiquiti sie veröffentlicht (z. B. 9.0.120 nennt sich 9.0.99), wird jetzt unter der
+  Version der Adresse gespeichert und in der Übersicht markiert, statt den wöchentlichen Lauf
+  fehlschlagen zu lassen.
 - Testabdeckung von 97,4 % auf über 99 % erhöht: neue Tests für selten durchlaufene Pfade
   (fehlende Daten zwischen zwei Abrufen, ungültige gespeicherte Zeiten, Daten für bereits
   entfernte Geräte, Verbindungsfehler beim Abruf der Firewall-Richtlinien). Zwei nicht

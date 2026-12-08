@@ -7,8 +7,24 @@ next release that section becomes the version number.
 
 ## Unreleased
 
+### Changed
+
+- Development now targets UniFi Network API **11.1.61** instead of 11.0.97 (#53). The endpoints
+  used by the integration are unchanged; new in the API are endpoints for hotspot guests, which
+  the integration does not use yet.
+
+### Documentation
+
+- README: tested environment updated (#52): Home Assistant 2026.12.0, UniFi Network Extended
+  0.5.0, UniFi Network application 11.1.61, and new firmware of UCG Max (6.0.19) and USW Pro
+  Max 16 PoE (7.6.11). The firewall switches are created and show the state; they have not yet
+  been switched on the real network.
+
 ### Development
 
+- API mirror: a specification that states another version about itself than the address
+  Ubiquiti publishes it under (e.g. 9.0.120 calls itself 9.0.99) is now stored under the version
+  of the address and marked in the overview, instead of failing the weekly run.
 - Test coverage raised from 97.4 % to above 99 %: new tests for rarely taken paths (data
   missing between two updates, invalid stored times, data for devices that were already
   removed, connection errors while fetching firewall policies). Two unreachable checks and

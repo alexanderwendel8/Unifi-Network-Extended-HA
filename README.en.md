@@ -9,7 +9,7 @@ Custom integration for Home Assistant that connects a UniFi Network application
 **official UniFi Network API** – with an API key instead of a username and
 password, and without unofficial endpoints. The specification in use is at
 [`docs/unifi-network-api.openapi.json`](docs/unifi-network-api.openapi.json)
-(UniFi Network API 11.0.97).
+(UniFi Network API 11.1.61).
 
 **What the integration offers:**
 - **Gateways, switches and access points** as devices with state, CPU and
@@ -27,7 +27,7 @@ password, and without unofficial endpoints. The specification in use is at
 
 Setup and configuration are done entirely in the Home Assistant user interface.
 
-> **Status:** Version 0.4.0 – tested on a real UniFi network
+> **Status:** Version 0.5.0 – tested on a real UniFi network
 > (see [Tested devices](#tested-devices)).
 
 ## Tested devices
@@ -36,15 +36,15 @@ Tested on a real UniFi network with the following environment and devices:
 
 | Environment | Version |
 |---|---|
-| Home Assistant | 2026.11.2 (Home Assistant OS 18.4) |
-| UniFi Network Extended | 0.4.0 |
-| UniFi Network API (specification) | 11.0.97 |
-| UniFi Network application (sensor *UniFi Network version*) | 11.0.104 |
+| Home Assistant | 2026.12.0 (Home Assistant OS 18.4) |
+| UniFi Network Extended | 0.5.0 |
+| UniFi Network API (specification) | 11.1.61 |
+| UniFi Network application (sensor *UniFi Network version*) | 11.1.61 |
 
 | Device | Type | Firmware |
 |---|---|---|
-| UCG Max | Cloud gateway (console running UniFi Network) | 6.0.17 |
-| USW Pro Max 16 PoE | Switch, PoE | 7.5.15 |
+| UCG Max | Cloud gateway (console running UniFi Network) | 6.0.19 |
+| USW Pro Max 16 PoE | Switch, PoE | 7.6.11 |
 | USW Flex 2.5G 8 PoE | Switch, PoE | 2.1.8 |
 | USW Flex 2.5G 5 | Switch | 2.1.8 |
 | UDB Switch | Device bridge (wireless bridge with switch) | 8.8.14 |

@@ -129,8 +129,8 @@ def test_sitemap_index(tmp_path: Path) -> None:
     }
 
 
-def test_errors_do_not_write_files(tmp_path: Path) -> None:
-    """A wrong or missing spec is reported; other versions are still mirrored."""
+def test_missing_spec_and_differing_version(tmp_path: Path) -> None:
+    """A missing spec is an error, a differing version only a note."""
     site = FakeSite(
         {
             f"{ORIGIN}/sitemap.xml": _sitemap(
@@ -144,14 +144,19 @@ def test_errors_do_not_write_files(tmp_path: Path) -> None:
             f"{ORIGIN}/network/v11.0.97/openapi.json": json.dumps(_spec_doc("11.0.97")),
         }
     )
-    added, errors = mirror_api.mirror(tmp_path, site)
+    notes: list[str] = []
+    added, errors = mirror_api.mirror(tmp_path, site, notes=notes)
 
-    assert added == ["v11.0.97"]
-    assert errors == [
-        "v10.4.57: Spezifikation nennt Version '10.3.58', nicht gespeichert",
-        "v10.5.67: keine OpenAPI-Spezifikation gefunden",
-    ]
-    assert mirror_api.mirrored_versions(tmp_path) == ["v11.0.97"]
+    # A missing spec is an error. A spec stating another version is stored
+    # under the version of its address and only noted.
+    assert added == ["v10.4.57", "v11.0.97"]
+    assert errors == ["v10.5.67: keine OpenAPI-Spezifikation gefunden"]
+    assert notes == ["v10.4.57: Spezifikation nennt sich selbst '10.3.58'"]
+    assert mirror_api.mirrored_versions(tmp_path) == ["v11.0.97", "v10.4.57"]
+    assert _read(tmp_path, "v10.4.57") == _spec_doc("10.3.58")
+    index = (tmp_path / "docs" / "api" / "README.md").read_text(encoding="utf-8")
+    assert "| 10.4.57 (Datei nennt 10.3.58) | 2 | 3 |" in index
+    assert "| 11.0.97 | 2 | 3 |" in index
 
 
 def test_dry_run_writes_nothing(tmp_path: Path) -> None:
