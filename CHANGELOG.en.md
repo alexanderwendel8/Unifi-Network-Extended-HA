@@ -7,6 +7,13 @@ next release that section becomes the version number.
 
 ## Unreleased
 
+## 0.5.1
+
+Maintenance release without new features: development now targets UniFi Network API 11.1.61,
+and the tested environment is Home Assistant 2026.12 with UniFi Network 11.1.61. The behaviour of
+the integration does not change. The firewall switches from 0.5.0 are still only covered by
+automated tests.
+
 ### Changed
 
 - Development now targets UniFi Network API **11.1.61** instead of 11.0.97 (#53). The endpoints

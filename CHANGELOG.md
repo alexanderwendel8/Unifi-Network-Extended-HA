@@ -7,6 +7,13 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ## Unreleased
 
+## 0.5.1
+
+Wartungsrelease ohne neue Funktionen: Entwickelt wird jetzt gegen die UniFi Network API 11.1.61,
+die getestete Umgebung ist Home Assistant 2026.12 mit UniFi Network 11.1.61. Am Verhalten der
+Integration ändert sich nichts. Die Firewall-Schalter aus 0.5.0 sind weiterhin nur mit
+automatischen Tests geprüft.
+
 ### Geändert
 
 - Entwickelt wird jetzt gegen die UniFi Network API **11.1.61** statt 11.0.97 (#53). Die von der
