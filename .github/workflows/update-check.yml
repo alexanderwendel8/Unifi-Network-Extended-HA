@@ -7,8 +7,10 @@ name: Update check
 
 on:
   schedule:
-    # Weekly, Monday morning (UTC).
-    - cron: "41 5 * * 1"
+    # Weekly, Friday 19:30 Vienna time: half an hour after api-mirror.yml,
+    # so a newly mirrored API version is already on main.
+    - cron: "30 19 * * 5"
+      timezone: "Europe/Vienna"
   workflow_dispatch:
 
 concurrency:

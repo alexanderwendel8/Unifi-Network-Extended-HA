@@ -7,6 +7,13 @@ next release that section becomes the version number.
 
 ## Unreleased
 
+## 0.5.1
+
+Maintenance release without new features: development now targets UniFi Network API 11.1.61,
+and the tested environment is Home Assistant 2026.12 with UniFi Network 11.1.61. The behaviour of
+the integration does not change. The firewall switches from 0.5.0 are still only covered by
+automated tests.
+
 ### Changed
 
 - Development now targets UniFi Network API **11.1.61** instead of 11.0.97 (#53). The endpoints
@@ -22,6 +29,9 @@ next release that section becomes the version number.
 
 ### Development
 
+- Weekly runs moved from Monday morning to **Friday 19:00** (time zone Europe/Vienna, also
+  during daylight saving time): API mirror, Validate and Dependabot at 19:00, the update check
+  at 19:30 so that a newly mirrored API version is already on `main`.
 - API mirror: a specification that states another version about itself than the address
   Ubiquiti publishes it under (e.g. 9.0.120 calls itself 9.0.99) is now stored under the version
   of the address and marked in the overview, instead of failing the weekly run.

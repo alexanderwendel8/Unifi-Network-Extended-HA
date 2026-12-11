@@ -7,6 +7,13 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ## Unreleased
 
+## 0.5.1
+
+Wartungsrelease ohne neue Funktionen: Entwickelt wird jetzt gegen die UniFi Network API 11.1.61,
+die getestete Umgebung ist Home Assistant 2026.12 mit UniFi Network 11.1.61. Am Verhalten der
+Integration ändert sich nichts. Die Firewall-Schalter aus 0.5.0 sind weiterhin nur mit
+automatischen Tests geprüft.
+
 ### Geändert
 
 - Entwickelt wird jetzt gegen die UniFi Network API **11.1.61** statt 11.0.97 (#53). Die von der
@@ -22,6 +29,9 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ### Entwicklung
 
+- Wöchentliche Läufe von Montagmorgen auf **Freitag 19 Uhr** (Zeitzone Europe/Vienna, auch
+  bei Sommerzeit) verschoben: API-Spiegel, Validate und Dependabot um 19:00 Uhr, der
+  Update-Check um 19:30 Uhr, damit eine neu gespiegelte API-Version schon auf `main` liegt.
 - API-Spiegel: Eine Spezifikation, die sich selbst eine andere Version nennt als die Adresse,
   unter der Ubiquiti sie veröffentlicht (z. B. 9.0.120 nennt sich 9.0.99), wird jetzt unter der
   Version der Adresse gespeichert und in der Übersicht markiert, statt den wöchentlichen Lauf

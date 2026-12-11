@@ -322,12 +322,12 @@ Bei jedem Push und Pull Request laufen auf GitHub automatisch:
 - **Validate:** `hassfest` (Prüfung durch Home Assistant) und die HACS-Prüfung
 
 Die verwendeten GitHub Actions sind auf einen Commit-SHA mit der Version als Kommentar
-festgelegt. [Dependabot](.github/dependabot.yml) prüft wöchentlich auf neue Versionen und
-schlägt Updates als Pull Request vor.
+festgelegt. [Dependabot](.github/dependabot.yml) prüft jeden Freitag um 19 Uhr auf neue
+Versionen und schlägt Updates als Pull Request vor.
 
 Zusätzlich prüft der Workflow [`update-check.yml`](.github/workflows/update-check.yml)
-jeden Montag alle externen Komponenten und legt für jede veraltete Komponente ein Issue mit
-dem Label `aktualisierung` an:
+jeden Freitag um 19:30 Uhr alle externen Komponenten und legt für jede veraltete Komponente
+ein Issue mit dem Label `aktualisierung` an:
 - **GitHub Actions** in `.github/workflows` (neues Release)
 - **Python-Pakete**, die in `requirements_test.txt` oder den Workflows fest gepinnt sind
   (zum Beispiel `ruff`, `pytest-homeassistant-custom-component`)
@@ -339,7 +339,7 @@ Ist die Komponente wieder aktuell, schließt der Workflow das Issue selbst. Die 
 in [`.github/scripts/check_updates.py`](.github/scripts/check_updates.py); lokal zeigt
 `python .github/scripts/check_updates.py --dry-run` das Ergebnis, ohne Issues zu ändern.
 
-Der Workflow [`api-mirror.yml`](.github/workflows/api-mirror.yml) spiegelt jeden Montag die
+Der Workflow [`api-mirror.yml`](.github/workflows/api-mirror.yml) spiegelt jeden Freitag um 19 Uhr die
 offiziellen Spezifikationen der UniFi Network API von <https://developer.ui.com/network> nach
 [`docs/api/`](docs/api/README.md), eine Datei je Version. Vorhandene Versionen werden nie
 geändert oder gelöscht. Neue Dateien committet der Workflow direkt auf `main`.
