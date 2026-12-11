@@ -29,6 +29,9 @@ automated tests.
 
 ### Development
 
+- Weekly runs moved from Monday morning to **Friday 19:00** (time zone Europe/Vienna, also
+  during daylight saving time): API mirror, Validate and Dependabot at 19:00, the update check
+  at 19:30 so that a newly mirrored API version is already on `main`.
 - API mirror: a specification that states another version about itself than the address
   Ubiquiti publishes it under (e.g. 9.0.120 calls itself 9.0.99) is now stored under the version
   of the address and marked in the overview, instead of failing the weekly run.

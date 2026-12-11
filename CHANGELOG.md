@@ -29,6 +29,9 @@ automatischen Tests geprüft.
 
 ### Entwicklung
 
+- Wöchentliche Läufe von Montagmorgen auf **Freitag 19 Uhr** (Zeitzone Europe/Vienna, auch
+  bei Sommerzeit) verschoben: API-Spiegel, Validate und Dependabot um 19:00 Uhr, der
+  Update-Check um 19:30 Uhr, damit eine neu gespiegelte API-Version schon auf `main` liegt.
 - API-Spiegel: Eine Spezifikation, die sich selbst eine andere Version nennt als die Adresse,
   unter der Ubiquiti sie veröffentlicht (z. B. 9.0.120 nennt sich 9.0.99), wird jetzt unter der
   Version der Adresse gespeichert und in der Übersicht markiert, statt den wöchentlichen Lauf

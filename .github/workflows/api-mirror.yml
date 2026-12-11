@@ -6,13 +6,15 @@ name: API mirror
 # .github/scripts/mirror_api.py
 #
 # New files are committed directly to main (only docs/api/). The workflow
-# "Update check" runs later the same morning and opens an issue when a newer
+# "Update check" runs half an hour later and opens an issue when a newer
 # version than the one the integration uses has been mirrored.
 
 on:
   schedule:
-    # Weekly, Monday morning (UTC), before update-check.yml.
-    - cron: "11 5 * * 1"
+    # Weekly, Friday 19:00 Vienna time (also during daylight saving time),
+    # before update-check.yml.
+    - cron: "0 19 * * 5"
+      timezone: "Europe/Vienna"
   workflow_dispatch:
 
 concurrency:
