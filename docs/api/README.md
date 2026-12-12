@@ -41,3 +41,4 @@ diese Datei wird nur bewusst auf eine neuere Version umgestellt.
 | 9.2.86 | 12 | 15 | [`network/v9.2.86/openapi.json`](network/v9.2.86/openapi.json) |
 | 9.1.120 | 12 | 15 | [`network/v9.1.120/openapi.json`](network/v9.1.120/openapi.json) |
 | 9.1.119 | 12 | 15 | [`network/v9.1.119/openapi.json`](network/v9.1.119/openapi.json) |
+| 9.0.120 (Datei nennt 9.0.99) | 7 | 7 | [`network/v9.0.120/openapi.json`](network/v9.0.120/openapi.json) |
