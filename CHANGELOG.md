@@ -7,6 +7,10 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ## Unreleased
 
+### Entwicklung
+
+- `ruff` auf 0.17.7 aktualisiert (#56).
+
 ## 0.5.1
 
 Wartungsrelease ohne neue Funktionen: Entwickelt wird jetzt gegen die UniFi Network API 11.1.61,

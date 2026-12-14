@@ -7,6 +7,10 @@ next release that section becomes the version number.
 
 ## Unreleased
 
+### Development
+
+- `ruff` updated to 0.17.7 (#56).
+
 ## 0.5.1
 
 Maintenance release without new features: development now targets UniFi Network API 11.1.61,
