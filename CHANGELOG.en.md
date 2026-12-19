@@ -9,7 +9,8 @@ next release that section becomes the version number.
 
 ### Development
 
-- `ruff` updated to 0.17.7 (#56).
+- `ruff` updated to 0.17.8 (#56, #60).
+- GitHub Action `softprops/action-gh-release` updated to v3.0.6 (#59).
 
 ## 0.5.1
 
