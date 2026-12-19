@@ -9,7 +9,8 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ### Entwicklung
 
-- `ruff` auf 0.17.7 aktualisiert (#56).
+- `ruff` auf 0.17.8 aktualisiert (#56, #60).
+- GitHub Action `softprops/action-gh-release` auf v3.0.6 aktualisiert (#59).
 
 ## 0.5.1
 
