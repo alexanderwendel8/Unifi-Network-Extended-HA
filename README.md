@@ -29,7 +29,7 @@ Spezifikation liegt unter
 Einrichtung und Konfiguration erfolgen vollständig über die Oberfläche von
 Home Assistant.
 
-> **Status:** Version 0.5.0 – an einem echten UniFi-Netz getestet
+> **Status:** Version 0.5.1 – an einem echten UniFi-Netz getestet
 > (siehe [Getestete Geräte](#getestete-geräte)).
 
 ## Getestete Geräte
@@ -38,8 +38,8 @@ Getestet an einem echten UniFi-Netz mit folgender Umgebung und folgenden Geräte
 
 | Umgebung | Version |
 |---|---|
-| Home Assistant | 2026.12.0 (Home Assistant OS 18.4) |
-| UniFi Network Extended | 0.5.0 |
+| Home Assistant | 2026.12.3 (Home Assistant OS 18.4) |
+| UniFi Network Extended | 0.5.1 |
 | UniFi Network API (Spezifikation) | 11.1.61 |
 | UniFi-Network-Anwendung (Sensor *UniFi-Network-Version*) | 11.1.61 |
 
@@ -49,11 +49,11 @@ Getestet an einem echten UniFi-Netz mit folgender Umgebung und folgenden Geräte
 | USW Pro Max 16 PoE | Switch, PoE | 7.6.11 |
 | USW Flex 2.5G 8 PoE | Switch, PoE | 2.1.8 |
 | USW Flex 2.5G 5 | Switch | 2.1.8 |
-| UDB Switch | Device Bridge (Funk-Brücke mit Switch) | 8.8.14 |
-| U7 Pro Max | Access Point, Wi-Fi 7 | 8.8.14 |
-| U7 Pro | Access Point, Wi-Fi 7 | 8.8.14 |
-| U7-Pro-Wall | Access Point, Wi-Fi 7 | 8.8.14 |
-| U7 Mesh | Access Point, Wi-Fi 7 | 8.8.14 |
+| UDB Switch | Device Bridge (Funk-Brücke mit Switch) | 8.8.16 |
+| U7 Pro Max | Access Point, Wi-Fi 7 | 8.8.16 |
+| U7 Pro | Access Point, Wi-Fi 7 | 8.8.16 |
+| U7-Pro-Wall | Access Point, Wi-Fi 7 | 8.8.16 |
+| U7 Mesh | Access Point, Wi-Fi 7 | 8.8.16 |
 
 **Am echten Netz geprüft:** Einrichtung mit API-Schlüssel und Standort, alle
 Sensoren und Binärsensoren für Standort, Geräte, Ports, Funkbänder und WLANs, der

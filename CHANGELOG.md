@@ -7,6 +7,11 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ## Unreleased
 
+### Dokumentation
+
+- README: Getestete Umgebung aktualisiert: Home Assistant 2026.12.3, UniFi Network Extended
+  0.5.1 und neue Firmware der Access Points und der UDB Switch (8.8.16).
+
 ### Entwicklung
 
 - `ruff` auf 0.17.8 aktualisiert (#56, #60).

@@ -7,6 +7,11 @@ next release that section becomes the version number.
 
 ## Unreleased
 
+### Documentation
+
+- README: tested environment updated: Home Assistant 2026.12.3, UniFi Network Extended 0.5.1,
+  and new firmware of the access points and the UDB Switch (8.8.16).
+
 ### Development
 
 - `ruff` updated to 0.17.8 (#56, #60).
