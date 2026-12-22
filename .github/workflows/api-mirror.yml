@@ -11,9 +11,9 @@ name: API mirror
 
 on:
   schedule:
-    # Weekly, Friday 19:00 Vienna time (also during daylight saving time),
+    # Daily at 02:17 Vienna time (also during daylight saving time),
     # before update-check.yml.
-    - cron: "0 19 * * 5"
+    - cron: "17 2 * * *"
       timezone: "Europe/Vienna"
   workflow_dispatch:
 

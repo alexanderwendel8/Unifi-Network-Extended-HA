@@ -36,7 +36,7 @@
 # Aktualisierungs-Issues
 
 - Der Workflow `.github/workflows/update-check.yml` (Logik: `.github/scripts/check_updates.py`)
-  legt wöchentlich für jede veraltete externe Komponente ein Issue mit dem Label
+  legt täglich für jede veraltete externe Komponente ein Issue mit dem Label
   `aktualisierung` an und schließt es, sobald die Komponente aktuell ist.
 - Zu Beginn jeder Sitzung, vor der ersten Aufgabe, die offenen Issues mit dem Label
   `aktualisierung` über die GitHub-Tools abrufen und jedes prüfen:

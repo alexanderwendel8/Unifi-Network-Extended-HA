@@ -14,6 +14,8 @@ next release that section becomes the version number.
 
 ### Development
 
+- Scheduled runs (Dependabot, `api-mirror.yml`, `validate.yml`, `update-check.yml`) daily instead
+  of weekly: at 02:17, the update check at 02:47 (Europe/Vienna).
 - `ruff` updated to 0.17.8 (#56, #60).
 - GitHub Action `softprops/action-gh-release` updated to v3.0.6 (#59).
 
