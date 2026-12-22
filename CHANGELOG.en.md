@@ -14,6 +14,9 @@ next release that section becomes the version number.
 
 ### Development
 
+- Tests: `habluetooth` limited to versions below 10 for now. Version 10 renamed
+  `habluetooth.util.recover_adapter`, which `pytest-homeassistant-custom-component` 0.13.375
+  still patches; this made all tests with the current Home Assistant version fail.
 - Scheduled runs (Dependabot, `api-mirror.yml`, `validate.yml`, `update-check.yml`) daily instead
   of weekly: at 02:17, the update check at 02:47 (Europe/Vienna).
 - `ruff` updated to 0.17.8 (#56, #60).
