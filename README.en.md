@@ -313,11 +313,11 @@ On every push and pull request, GitHub automatically runs:
 - **Validate:** `hassfest` (validation by Home Assistant) and the HACS check
 
 The GitHub Actions in use are pinned to a commit SHA with the version as a comment.
-[Dependabot](.github/dependabot.yml) checks for new versions every Friday at 19:00 and proposes
+[Dependabot](.github/dependabot.yml) checks for new versions daily at 02:17 and proposes
 updates as pull requests.
 
 In addition, the workflow [`update-check.yml`](.github/workflows/update-check.yml) checks all
-external components every Friday at 19:30 and opens an issue with the label `aktualisierung` for every
+external components daily at 02:47 and opens an issue with the label `aktualisierung` for every
 outdated component:
 - **GitHub Actions** in `.github/workflows` (new release)
 - **Python packages** pinned in `requirements_test.txt` or in the workflows
@@ -332,7 +332,7 @@ Once the component is up to date again, the workflow closes the issue itself. Th
 
 The workflow [`api-mirror.yml`](.github/workflows/api-mirror.yml) mirrors the official
 specifications of the UniFi Network API from <https://developer.ui.com/network> to
-[`docs/api/`](docs/api/README.md) every Friday at 19:00, one file per version. Existing versions are never
+[`docs/api/`](docs/api/README.md) daily at 02:17, one file per version. Existing versions are never
 changed or deleted. The workflow commits new files directly to `main`.
 
 New features are developed exclusively against the official API in

@@ -5,9 +5,9 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    # Weekly, Friday 19:00 Vienna time, to notice new Home Assistant or HACS
+    # Daily at 02:17 Vienna time, to notice new Home Assistant or HACS
     # requirements.
-    - cron: "0 19 * * 5"
+    - cron: "17 2 * * *"
       timezone: "Europe/Vienna"
   workflow_dispatch:
 
