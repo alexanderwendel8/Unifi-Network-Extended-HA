@@ -13,6 +13,7 @@ diese Datei wird nur bewusst auf eine neuere Version umgestellt.
 
 | Version | Pfade | Operationen | Datei |
 |---|---|---|---|
+| 11.1.65 | 47 | 79 | [`network/v11.1.65/openapi.json`](network/v11.1.65/openapi.json) |
 | 11.1.61 | 47 | 79 | [`network/v11.1.61/openapi.json`](network/v11.1.61/openapi.json) |
 | 11.0.104 | 44 | 73 | [`network/v11.0.104/openapi.json`](network/v11.0.104/openapi.json) |
 | 11.0.103 | 44 | 73 | [`network/v11.0.103/openapi.json`](network/v11.0.103/openapi.json) |
