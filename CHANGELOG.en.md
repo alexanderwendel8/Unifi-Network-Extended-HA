@@ -10,10 +10,13 @@ next release that section becomes the version number.
 ### Documentation
 
 - README: tested environment updated: Home Assistant 2026.12.3, UniFi Network Extended 0.5.1,
-  and new firmware of the access points and the UDB Switch (8.8.16).
+  new firmware of the access points and the UDB Switch (8.8.16), and UniFi Network 11.1.65
+  (application and API specification).
 
 ### Development
 
+- Authoritative specification `docs/unifi-network-api.openapi.json` switched to UniFi Network API
+  11.1.65. It differs from 11.1.61 only in the version number; the code is unchanged (#67).
 - Dependabot no longer proposes updates for `habluetooth` while the `<10` bound in
   `requirements_test.txt` is needed (#69).
 - Tests: `habluetooth` limited to versions below 10 for now. Version 10 renamed
