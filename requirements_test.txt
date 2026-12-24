@@ -1,7 +1,8 @@
 pytest-homeassistant-custom-component==0.13.375
 # Test-only upper bound: habluetooth 10 renamed habluetooth.util.recover_adapter,
 # which the mock_bluetooth_adapters fixture of the plugin above still patches.
-# Remove once a plugin release supports habluetooth 10.
+# Remove once a plugin release supports habluetooth 10, together with the
+# habluetooth ignore rule in .github/dependabot.yml.
 habluetooth<10
 # Runtime requirements of the integration (manifest.json), same versions.
 segno==1.6.6

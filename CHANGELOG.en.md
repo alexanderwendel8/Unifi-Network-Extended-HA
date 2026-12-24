@@ -14,6 +14,8 @@ next release that section becomes the version number.
 
 ### Development
 
+- Dependabot no longer proposes updates for `habluetooth` while the `<10` bound in
+  `requirements_test.txt` is needed (#69).
 - Tests: `habluetooth` limited to versions below 10 for now. Version 10 renamed
   `habluetooth.util.recover_adapter`, which `pytest-homeassistant-custom-component` 0.13.375
   still patches; this made all tests with the current Home Assistant version fail.

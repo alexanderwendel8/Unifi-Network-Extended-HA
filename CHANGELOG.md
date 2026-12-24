@@ -14,6 +14,8 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 
 ### Entwicklung
 
+- Dependabot schlägt keine Updates für `habluetooth` mehr vor, solange die Grenze `<10` in
+  `requirements_test.txt` nötig ist (#69).
 - Tests: `habluetooth` vorerst auf Versionen unter 10 begrenzt. Version 10 hat
   `habluetooth.util.recover_adapter` umbenannt, das `pytest-homeassistant-custom-component`
   0.13.375 noch patcht; dadurch schlugen alle Tests mit der aktuellen Home-Assistant-Version fehl.

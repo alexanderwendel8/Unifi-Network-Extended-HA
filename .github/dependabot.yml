@@ -9,6 +9,10 @@ updates:
       interval: daily
       time: "02:17"
       timezone: Europe/Vienna
+    # habluetooth is limited to <10 on purpose (see requirements_test.txt).
+    # Remove this together with that bound.
+    ignore:
+      - dependency-name: habluetooth
   # GitHub Actions in .github/workflows are pinned to a commit SHA with the
   # version as a comment; Dependabot updates both.
   - package-ecosystem: github-actions
