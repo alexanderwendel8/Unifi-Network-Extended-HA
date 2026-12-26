@@ -26,7 +26,7 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 - Geplante Läufe (Dependabot, `api-mirror.yml`, `validate.yml`, `update-check.yml`) täglich
   statt wöchentlich: um 2:17 Uhr, die Aktualisierungsprüfung um 2:47 Uhr (Europe/Vienna).
 - `ruff` auf 0.17.8 aktualisiert (#56, #60).
-- GitHub Action `softprops/action-gh-release` auf v3.1.0 aktualisiert (#59, #65).
+- GitHub Action `softprops/action-gh-release` auf v3.1.1 aktualisiert (#59, #65, #71).
 
 ## 0.5.1
 
