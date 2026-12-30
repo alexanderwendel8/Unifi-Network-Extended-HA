@@ -9,7 +9,7 @@ next release that section becomes the version number.
 
 ### Documentation
 
-- README: tested environment updated: Home Assistant 2026.12.3, UniFi Network Extended 0.5.1,
+- README: tested environment updated: Home Assistant 2026.12.4, UniFi Network Extended 0.5.1,
   new firmware of the access points and the UDB Switch (8.8.16), and UniFi Network 11.1.65
   (application and API specification).
 

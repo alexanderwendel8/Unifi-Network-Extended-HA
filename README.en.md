@@ -36,7 +36,7 @@ Tested on a real UniFi network with the following environment and devices:
 
 | Environment | Version |
 |---|---|
-| Home Assistant | 2026.12.3 (Home Assistant OS 18.4) |
+| Home Assistant | 2026.12.4 (Home Assistant OS 18.4) |
 | UniFi Network Extended | 0.5.1 |
 | UniFi Network API (specification) | 11.1.65 |
 | UniFi Network application (sensor *UniFi Network version*) | 11.1.65 |
