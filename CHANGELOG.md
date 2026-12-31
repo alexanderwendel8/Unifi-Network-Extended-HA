@@ -10,14 +10,14 @@ Alle nennenswerten Änderungen an dieser Integration. Neue Einträge kommen zuer
 ### Dokumentation
 
 - README: Getestete Umgebung aktualisiert: Home Assistant 2026.12.4, UniFi Network Extended
-  0.5.1, neue Firmware der Access Points und der UDB Switch (8.8.16) und UniFi Network 11.1.65
+  0.5.1, neue Firmware der Access Points und der UDB Switch (8.8.16) und UniFi Network 11.1.69
   (Anwendung und API-Spezifikation).
 
 ### Entwicklung
 
-- Maßgebliche Spezifikation `docs/unifi-network-api.openapi.json` auf UniFi Network API 11.1.65
+- Maßgebliche Spezifikation `docs/unifi-network-api.openapi.json` auf UniFi Network API 11.1.69
   umgestellt. Sie unterscheidet sich von 11.1.61 nur in der Versionsnummer, der Code bleibt
-  unverändert (#67).
+  unverändert (#67, #74).
 - Dependabot schlägt keine Updates für `habluetooth` mehr vor, solange die Grenze `<10` in
   `requirements_test.txt` nötig ist (#69).
 - Tests: `habluetooth` vorerst auf Versionen unter 10 begrenzt. Version 10 hat
